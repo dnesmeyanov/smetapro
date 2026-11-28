@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>СметаПро — Калькулятор ремонта</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #f4f6f8);
+    --sec-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+    --text: var(--tg-theme-text-color, #1a202c);
+    --hint: var(--tg-theme-hint-color, #64748b);
+    --btn: var(--tg-theme-button-color, #1f3a44);
+    --btn-text: var(--tg-theme-button-text-color, #ffffff);
+    --accent: #2e6f7e;
+    --border: rgba(148, 163, 184, 0.25);
+    --amber: #d97706;
+    --amber-bg: rgba(217, 119, 6, 0.12);
+    --green: #059669;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0 0 84px 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.4;
+  }
+  .header {
+    position: sticky; top: 0; z-index: 20;
+    background: linear-gradient(135deg, #1f3a44 0%, #2e5260 100%);
+    color: #fff; padding: 14px 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-weight: 700; font-size: 16px; letter-spacing: 0.2px; }
+  .badge { font-size: 11px; background: rgba(255,255,255,0.16); padding: 3px 8px; border-radius: 12px; }
+  .kpi-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; }
+  .kpi-main { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+  .kpi-sub { font-size: 12px; opacity: 0.85; text-align: right; }
+  .container { padding: 12px; max-width: 640px; margin: 0 auto; }
+  .card {
+    background: var(--sec-bg); border-radius: 14px; padding: 14px;
+    margin-bottom: 12px; border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    color: var(--hint); letter-spacing: 0.5px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .slider-group { margin-bottom: 14px; }
+  .slider-group:last-child { margin-bottom: 0; }
+  .slider-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .slider-lbl { font-weight: 600; font-size: 13px; }
+  .num-input {
+    width: 78px; text-align: right; font-weight: 700; font-size: 14px;
+    padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text);
+  }
+  input[type=range] {
+    width: 100%; accent-color: var(--accent); height: 6px; border-radius: 4px; cursor: pointer;
+  }
+  .geom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .geom-box {
+    background: var(--bg); padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
+  }
+  .geom-val { font-size: 15px; font-weight: 700; color: var(--accent); }
+  .geom-lbl { font-size: 11px; color: var(--hint); margin-top: 2px; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .row-between:last-child { border-bottom: none; padding-bottom: 0; }
+  select {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-weight: 600; font-size: 13px;
+  }
+  .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-sw {
+    position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #cbd5e1; transition: .2s; border-radius: 24px;
+  }
+  .slider-sw:before {
+    position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+    background-color: white; transition: .2s; border-radius: 50%;
+  }
+  input:checked + .slider-sw { background-color: var(--accent); }
+  input:checked + .slider-sw:before { transform: translateX(20px); }
+  .sec-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .sec-item:last-child { border-bottom: none; }
+  .sec-top { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; }
+  .sec-sub { display: flex; justify-content: space-between; font-size: 11px; color: var(--hint); margin-top: 3px; }
+  .bar-bg { height: 6px; background: var(--bg); border-radius: 4px; overflow: hidden; margin-top: 6px; display: flex; }
+  .bar-w { background: #1f3a44; height: 100%; }
+  .bar-m { background: #6b909e; height: 100%; }
+  .paywall-card {
+    background: linear-gradient(135deg, rgba(31,58,68,0.06) 0%, rgba(46,111,126,0.12) 100%);
+    border: 1.5px solid var(--accent);
+  }
+  .blur-preview {
+    position: relative; overflow: hidden; border-radius: 10px;
+    background: var(--sec-bg); padding: 10px; margin: 10px 0; border: 1px solid var(--border);
+  }
+  .blur-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; filter: blur(3.5px); user-select: none; }
+  .blur-overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.45); font-weight: 700; font-size: 12px; color: #1f3a44;
+  }
+  .btn-primary {
+    width: 100%; padding: 13px; border: none; border-radius: 12px;
+    background: var(--btn); color: var(--btn-text); font-weight: 700; font-size: 14px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-outline {
+    width: 100%; padding: 11px; border-radius: 12px; margin-top: 8px;
+    background: transparent; color: var(--text); border: 1px solid var(--border);
+    font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .tab-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+    background: var(--sec-bg); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+  }
+  .tab-btn {
+    background: none; border: none; color: var(--hint); font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
+  }
+  .tab-btn.active { color: var(--accent); }
+  .view { display: none; }
+  .view.active { display: block; }
+  .work-row { padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .work-name { font-weight: 600; font-size: 13px; }
+  .work-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--hint); margin-top: 3px; }
+  .mat-list { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--accent); font-size: 11px; color: var(--hint); }
+  .search-input {
+    width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 13px; margin-bottom: 10px;
+  }
+  .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; }
+  .pill {
+    padding: 5px 10px; border-radius: 16px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  }
+  .pill.active { background: var(--btn); color: var(--btn-text); border-color: var(--btn); }
+  .unlocked-badge {
+    background: rgba(5, 150, 105, 0.14); color: var(--green);
+    padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="brand">СметаПро • Калькулятор ремонта</div>
+    <div class="badge" id="hdrBadge">База 85 поз.</div>
+  </div>
+  <div class="kpi-row">
+    <div>
+      <div style="font-size:11px; opacity:0.8;">Предварительный бюджет</div>
+      <div class="kpi-main" id="kpiTotal">0 ₽</div>
+    </div>
+    <div class="kpi-sub">
+      <div id="kpiPerM2" style="font-weight:700; font-size:14px;">0 ₽/м²</div>
+      <div id="kpiSplit">Работы: 0 • Мат.: 0</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- VIEW 1: CALCULATOR -->
+  <div id="view-calc" class="view active">
+    <div class="card">
+      <div class="card-title">1. Параметры квартиры</div>
+      <div class="slider-group">
+        <div class="slider-hdr">
+          <span class="slider-lbl">Общая площадь квартиры, м²</span>
+          <input type="number" class="num-input" id="inArea" value="30" min="15" max="150" step="0.5">
+        </div>
+        <input type="range" id="slArea" value="30" min="15" max="150" step="0.5">
+      </div>
+      <div class="slider-group">
+        <div class="slider-hdr">
+          <span class="slider-lbl">Высота потолков (черновая), м</span>
+          <input type="number" class="num-input" id="inHeight" value="2.70" min="2.2" max="4.0" step="0.05">
+        </div>
+        <input type="range" id="slHeight" value="2.70" min="2.2" max="4.0" step="0.05">
+      </div>
+      <div class="slider-group">
+        <div class="slider-hdr">
+          <span class="slider-lbl">Площадь санузла, м²</span>
+          <input type="number" class="num-input" id="inBath" value="4.0" min="2.0" max="15.0" step="0.5">
+        </div>
+        <input type="range" id="slBath" value="4.0" min="2.0" max="15.0" step="0.5">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. Автоматическая геометрия</div>
+      <div class="geom-grid">
+        <div class="geom-box"><div class="geom-val" id="gFloorDry">26.0 м²</div><div class="geom-lbl">Полы без с/у (ламинат)</div></div>
+        <div class="geom-box"><div class="geom-val" id="gPerimDry">42.0 м</div><div class="geom-lbl">Периметр сухих комнат</div></div>
+        <div class="geom-box"><div class="geom-val" id="gWallDry">105.0 м²</div><div class="geom-lbl">Стены под покраску/обои</div></div>
+        <div class="geom-box"><div class="geom-val" id="gTile">24.0 м²</div><div class="geom-lbl">Плитка и ГИ в санузле</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. Регион, индексация и опции</div>
+      <div class="row-between">
+        <span>Регион (расценки работ)</span>
+        <select id="inRegion">
+          <option value="1.00" selected>Москва и МО (×1.00)</option>
+          <option value="0.90">Санкт-Петербург (×0.90)</option>
+          <option value="0.75">Миллионники РФ (×0.75)</option>
+          <option value="0.65">Регионы РФ (×0.65)</option>
+        </select>
+      </div>
+      <div class="row-between">
+        <span>Индекс цен (работы / материалы)</span>
+        <div style="display:flex; gap:6px;">
+          <input type="number" class="num-input" style="width:62px;" id="inIdxW" value="1.00" step="0.02">
+          <input type="number" class="num-input" style="width:62px;" id="inIdxM" value="1.00" step="0.02">
+        </div>
+      </div>
+      <div class="row-between">
+        <span>Демонтаж (вторичное жилье)</span>
+        <label class="switch"><input type="checkbox" id="optDem" checked><span class="slider-sw"></span></label>
+      </div>
+      <div class="row-between">
+        <span>Чистовая сантехника и свет</span>
+        <label class="switch"><input type="checkbox" id="optElsan" checked><span class="slider-sw"></span></label>
+      </div>
+      <div class="row-between">
+        <span>Мебель и бытовая техника</span>
+        <label class="switch"><input type="checkbox" id="optFurn" checked><span class="slider-sw"></span></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">4. Сводка по разделам сметы</div>
+      <div id="sectionsSummary"></div>
+    </div>
+
+    <div class="card paywall-card" id="paywallBox">
+      <div class="card-title">
+        <span>Полная смета в Excel (.xlsx)</span>
+        <span id="accessBadge" class="badge" style="background:var(--amber-bg); color:var(--amber);">Freemium</span>
+      </div>
+      <div style="font-size:12px; color:var(--hint);">
+        Детальная ведомость по всем 85 видам работ и 73 материалам с нормами расхода, ценами магазинов и формулами пересчета.
+      </div>
+      <div class="blur-preview" id="blurPreview">
+        <div class="blur-row"><span>24. Устройство стяжки по маякам (30 м²)</span><span>72 744 ₽</span></div>
+        <div class="blur-row"><span>31. Штукатурка стен гипсовая (105 м²)</span><span>194 932 ₽</span></div>
+        <div class="blur-row"><span>52. Укладка кафельной плитки (24 м²)</span><span>105 697 ₽</span></div>
+        <div class="blur-overlay">🔒 Детализация 85 позиций доступна после оплаты</div>
+      </div>
+      <button class="btn-primary" id="btnBuyClient" onclick="unlockDemo('client')">
+        Получить смету в Excel — 390 ₽
+      </button>
+      <button class="btn-outline" id="btnBuyPro" onclick="unlockDemo('pro')">
+        Тариф «Прораб» (открытый шаблон + правка цен) — 1 490 ₽
+      </button>
+    </div>
+  </div>
+
+  <!-- VIEW 2: FULL ESTIMATE (85 ITEMS) -->
+  <div id="view-est" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>Ведомость работ и материалов</span>
+        <span id="estLockTag" class="badge" style="background:var(--amber-bg); color:var(--amber);">Демо-просмотр</span>
+      </div>
+      <input type="text" class="search-input" id="searchInput" placeholder="Поиск по работам или материалам...">
+      <div class="pill-row" id="secPills">
+        <button class="pill active" data-sec="all">Все (85)</button>
+        <button class="pill" data-sec="dem">Демонтаж</button>
+        <button class="pill" data-sec="rough">Черновая</button>
+        <button class="pill" data-sec="eng">Инженерка</button>
+        <button class="pill" data-sec="fin">Чистовая</button>
+        <button class="pill" data-sec="elsan">Сантехника/свет</button>
+        <button class="pill" data-sec="furn">Мебель</button>
+      </div>
+      <div id="estimateList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: MATERIAL PRICES -->
+  <div id="view-mats" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>Цены магазинов (Лемана ПРО / Петрович)</span>
+        <span class="badge">Автопересчет</span>
+      </div>
+      <div style="font-size:12px; color:var(--hint); margin-bottom:10px;">
+        Измените цену ключевого материала — смета пересчитается автоматически.
+      </div>
+      <div id="materialsEditor"></div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('calc', this)">📊 Калькулятор</button>
+  <button class="tab-btn" onclick="switchTab('est', this)">📋 Смета (85)</button>
+  <button class="tab-btn" onclick="switchTab('mats', this)">🏷️ Цены</button>
+</div>
+
+<script>
+const RAW_DATA = [["1","dem","Демонтаж антресолей, встроенных шкафов","м2",5.0,1300.0,"L_scale",[]],["2","dem","Демонтаж карнизов","м",42.0,250.0,"P_dry",[]],["3","dem","Демонтаж межкомнатных дверей","шт.",3.0,800.0,"Fixed",[]],["4","dem","Демонтаж плинтусов","м",42.0,100.0,"P_dry",[]],["5","dem","Демонтаж напольного покрытия","м2",26.0,140.0,"S_dry",[]],["6","dem","Демонтаж межкомнатных перегородок","м2",15.0,700.0,"L_scale",[]],["7","dem","Демонаж штукатурки с обоями","м2",67.5,200.0,"W_dry",[]],["8","dem","Демонтаж кафельной плитки в ванной и на кухне","м2",20.0,460.0,"S_tile",[]],["9","dem","Демонтаж подоконников","м2",1.5,700.0,"Fixed",[]],["10","dem","Демонтаж смесителей","шт.",2.0,200.0,"Fixed",[]],["11","dem","Демонтаж ванны","шт.",1.0,1200.0,"Fixed",[]],["12","dem","Демонтаж раковины","шт.",2.0,600.0,"Fixed",[]],["13","dem","Демонтаж унитаза","шт.",1.0,1000.0,"Fixed",[]],["14","dem","Демонтаж труб в/с","м",10.0,200.0,"Fixed",[]],["15","dem","Демонтаж труб канализации","м",5.0,400.0,"Fixed",[]],["16","dem","Демонтаж батарей отопления","шт.",2.0,800.0,"Fixed",[]],["17","dem","Демонтаж розеток и выключателей","шт.",10.0,130.0,"L_scale",[]],["18","dem","Демонтаж светильника","шт.",3.0,200.0,"L_scale",[]],["19","dem","Демонтаж люстры","шт.",2.0,400.0,"Fixed",[]],["20","dem","Демонтаж электрощита","шт.",1.0,1200.0,"Fixed",[]],["21","dem","Демонтаж электрокабеля","м",30.0,40.0,"L_scale",[]],["22","dem","Вывоз мусора","16 м3",3.0,16500.0,"L_scale",[]],["23","rough","Грунтовка пола","м2",26.0,80.0,"S_dry",[["Грунтовка","л",0.5,131.7]]],["24","rough","Устройство стяжки по маякам до 6 см","м2",30.0,1100.0,"S_total",[["Маяки","м",1.2,16.0],["Сухая стяжка","кг",120.0,10.88]]],["25","rough","Устройство наливного пола","м2",26.0,560.0,"S_dry",[["Наливной пол","кг",7.5,17.05]]],["26","rough","Гидроизоляция пола и стен обмазочная","м2",24.0,400.0,"S_tile",[["Гидроизоляция жидкая","кг",0.6,355.88]]],["27","rough","Кладка стен из пеноблока","м2",10.0,1600.0,"L_scale",[["Пеноблоки","м3",0.1,8333.33],["Клей для пеноблоков","баллон",0.05,777.0]]],["28","rough","Грунтовка стен","м2",125.0,70.0,"W_all",[["Грунтовка","л",0.5,131.7]]],["29","rough","Обшивка стен ГКЛ с каркасом в один слой","м2",0.0,1000.0,"Fixed",[]],["30","rough","Устройство сложных конструкций из ГКЛ","м2",2.0,2600.0,"Fixed",[["ГКЛ","м2",1.1,242.08],["Саморезы","шт.",30.0,1.45],["Направляющий профиль","м",3.0,74.67],["Потолочный профиль","м",1.0,105.0]]],["31","rough","Штукатурка стен по маякам до 5 см гипсовой смесью","м2",105.0,1000.0,"W_dry",[["Штукатурка гипсовая","кг",50.0,17.13]]],["32","rough","Штукатурка стен по маякам до 5 см цементной смесью","м2",20.0,1100.0,"W_bath",[["Штукатурка цементная","кг",80.0,11.92]]],["33","rough","Демонтаж/монтаж окон","м2",4.5,10000.0,"Fixed",[]],["34","eng","Установка батарей отопления со сваркой отводов","шт.",2.0,6500.0,"Fixed",[["Батарея отопления","шт.",1.0,6336.0],["Кран шаровый 3/4 с американкой","шт.",2.0,1141.0],["Монтажный комплект","шт.",1.0,334.0]]],["35","eng","Штробление кирпичных стен под трубы","м",5.0,1150.0,"Fixed",[]],["36","eng","Разводка труб водоснабжения","м",15.0,400.0,"Fixed",[["Труба 16-2,2 мм","м",1.1,102.0],["Планка для смесителя ванны","шт.",0.066667,136.0],["Переходник с накидной гайкой 1/2-16 мм","шт.",0.4,187.0],["Гильза 16 мм","шт.",0.8,86.0]]],["37","eng","Установка водорозетки","шт.",6.0,1000.0,"Fixed",[["Водорозетка 1/2-16 мм","шт.",1.0,363.0],["Гильза 16 мм","шт.",1.0,86.0]]],["38","eng","Разводка труб канализации","м",4.0,500.0,"Fixed",[["Манжета чугун-110","шт.",0.25,132.0],["Тройник 110-50","шт.",0.25,103.0],["Труба 50 1 м","шт.",0.5,101.0],["Труба 50 2 м","шт.",0.25,177.0],["Тройник 45-50","шт.",0.5,54.0],["Угол 45-50","шт.",0.5,25.0],["Манжета для унитаза","шт.",0.25,287.0]]],["39","eng","Установка коллектора","шт.",2.0,2000.0,"Fixed",[["Коллектор 3/4-1/2-3 места","шт.",0.5,878.0],["Коллектор 3/4-1/2-2 места","шт.",1.0,944.0],["Заглушка 3/4","шт.",1.0,164.0]]],["40","eng","Установка кранов шаровых","шт.",1.0,600.0,"Fixed",[["Кран шаровый проходной 1/2-3/4","шт.",1.0,798.0]]],["41","eng","Монтаж инсталляции","шт.",1.0,7800.0,"Fixed",[["Инсталляция","шт.",1.0,15990.0]]],["42","eng","Монтаж ванной","шт.",1.0,6000.0,"Fixed",[["Ванна","шт.",1.0,14415.0],["Слив-перелив","шт.",1.0,513.0]]],["43","eng","Сверление отверстий c установкой подрозетников","шт.",20.0,700.0,"L_scale",[["Подрозетник","шт.",1.0,15.6]]],["44","eng","Штробление кирпичных стен под электрокабель","м",24.0,700.0,"L_scale",[]],["45","eng","Прокладка кабеля в ПВХ гофре","м",60.0,160.0,"L_scale",[["Гофра","м",1.0,28.6],["Крепеж для гофры","шт.",1.0,3.64],["Кабель 3*2,5","м",1.1,110.0]]],["46","eng","Заделка штроб","м",24.0,90.0,"L_scale",[]],["47","eng","Устройство ниши под электрощит","шт.",1.0,3000.0,"Fixed",[]],["48","eng","Монтаж электрощита до 12 автомаов","шт.",1.0,2500.0,"Fixed",[["Электрощит скрытого монтажа","шт.",1.0,950.0]]],["49","eng","Установка автомата","шт.",4.0,400.0,"Fixed",[["Автомат 10 А","шт.",1.0,372.0]]],["50","eng","Установка дифавтомата","шт.",5.0,500.0,"Fixed",[["Дифавтомат 16 А","шт.",1.0,1394.0]]],["51","eng","Подключение к вводному щиту","шт.",1.0,1500.0,"Fixed",[["Двухполюсный автомат 40 А","шт.",1.0,725.0],["Кабель 3*4","м",5.0,36.62]]],["52","fin","Окраска труб диаметром до 50 мм","м",16.0,200.0,"Fixed",[["Краска универсальная","л",0.052333,2230.0],["Кисть 50 мм","шт.",0.0625,247.0]]],["52","fin","Укладка кафельной плитки с затиркой","м2",24.0,2000.0,"S_tile",[["Кафельная плитка","м2",1.1,2177.0],["Затирка","кг",0.083333,112.0]]],["53","fin","Шпаклека стен думя слоями с ошкуриваием под покраску","м2",105.0,700.0,"W_dry",[["Шпаклевка гипсовая","кг",2.0,29.12],["Шпаклевка финишная","кг",0.625,79.11]]],["54","fin","Оклейка стен стеклохолстом","м2",105.0,400.0,"W_dry",[["Стеклохолст","м2",1.1,34.72],["Стеклоклей","кг",0.5,136.8],["Кисть 70 мм","шт.",0.009524,560.0],["Валик 250 мм","шт.",0.019048,266.0]]],["55","fin","Окраска стен в два слоя","м2",105.0,320.0,"W_dry",[["Краска универсальная","л",0.1,2230.0],["Кисть 50 мм","шт.",0.009524,247.0],["Кисть 70 мм","шт.",0.009524,560.0],["Валик 250 мм","шт.",0.019048,266.0],["Валик 110 мм","шт.",0.009524,288.0]]],["56","fin","Монтаж натяжного потолка","м2",30.0,1000.0,"S_total",[]],["57","fin","Монтаж межкомнатных дверей","шт.",2.0,25000.0,"Fixed",[]],["58","fin","Укладка ламината","м2",26.0,620.0,"S_dry",[["Подложка","м2",1.1,0.0],["Кварцвинил","м2",1.1,2500.0]]],["59","fin","Монтаж плинтусов","м",42.0,200.0,"P_dry",[["Плинтус","м",1.1,100.45]]],["60","fin","Установка подоконников","м",3.0,1200.0,"Fixed",[["Подоконник пластиковый","м",1.1,740.5]]],["61","fin","Установка вентрешеток","шт.",2.0,400.0,"Fixed",[["Вентрешетка","шт.",1.0,121.0]]],["62","fin","Установка декоративных уголков","м",25.0,200.0,"Fixed",[["Уголок декоративный","м",1.1,60.37],["Клей монтажный","шт.",0.04,505.0]]],["63","elsan","Установка унитаза","шт.",1.0,2500.0,"Fixed",[["Унитаз подвесной","шт.",1.0,13945.0]]],["64","elsan","Установка раковины","шт.",1.0,2400.0,"Fixed",[["Раковина для стиральной машины","шт.",1.0,9151.0],["Сифон для раковины","шт.",1.0,304.0]]],["65","elsan","Установка шкафа с зеркалом","шт.",1.0,2000.0,"Fixed",[["Шкаф с зеркалом","шт.",1.0,4900.0]]],["66","elsan","Установка смесителя с душем","шт.",1.0,2000.0,"Fixed",[["Смеситель с душем","шт.",1.0,8155.0]]],["67","elsan","Установка смесителя раковины","шт.",1.0,1000.0,"Fixed",[["Смеситель для раковины","шт.",1.0,5250.0]]],["68","elsan","Установка полотенцесушителя электрического","шт.",1.0,1200.0,"Fixed",[["Полотенцесушитель электрический","шт.",1.0,7258.0]]],["69","elsan","Установка светильников, люстр","шт.",6.0,500.0,"Fixed",[["Светильник круглый","шт.",0.666667,3000.0],["Люстра","шт.",0.333333,5000.0]]],["70","elsan","Установка розетки, выключателя","шт.",20.0,350.0,"Fixed",[["Розетка","шт.",0.8,235.0],["Выключатель","шт.",0.2,210.0]]],["71","furn","Кухня","шт.",1.0,100000.0,"Fixed",[]],["72","furn","Газовая панель","шт.",1.0,10000.0,"Fixed",[]],["73","furn","Вытяжка","шт.",1.0,10000.0,"Fixed",[]],["74","furn","Духовой шкаф","шт.",1.0,30000.0,"Fixed",[]],["75","furn","Шкаф водопроводной ниши","шт.",1.0,15000.0,"Fixed",[]],["76","furn","Стол кухонный","шт.",1.0,20000.0,"Fixed",[]],["77","furn","Стулья кухонные","шт.",3.0,5000.0,"Fixed",[]],["78","furn","Шкаф одежный","шт.",1.0,30000.0,"Fixed",[]],["79","furn","Диван","шт.",1.0,60000.0,"Fixed",[]],["80","furn","Прихожая","шт.",1.0,20000.0,"Fixed",[]],["81","furn","Кресло","шт.",1.0,10000.0,"Fixed",[]],["82","furn","Стол журнальный","шт.",1.0,10000.0,"Fixed",[]],["83","furn","Тумба под телевизор","шт.",1.0,30000.0,"Fixed",[]],["84","furn","Рулонная штора 50 см","шт.",5.0,774.0,"Fixed",[]]];
+
+const SEC_NAMES = {
+  dem: '1. Демонтаж и вывоз мусора',
+  rough: '2. Черновая отделка',
+  eng: '3. Инженерные системы',
+  fin: '4. Чистовая отделка',
+  elsan: '5. Чистовая сантехника и свет',
+  furn: '6. Мебель и бытовая техника'
+};
+
+// Build unique material catalog
+const matCatalog = {};
+RAW_DATA.forEach(item => {
+  item[7].forEach(m => {
+    const key = m[0] + '|' + m[1];
+    if (!matCatalog[key]) {
+      matCatalog[key] = { name: m[0], unit: m[1], basePrice: m[3], curPrice: m[3] };
+    }
+  });
+});
+
+let isUnlocked = false;
+let unlockTier = null;
+let currentFilter = 'all';
+
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  tg.MainButton.setText('Получить смету в Excel — 390 ₽');
+  tg.MainButton.show();
+  tg.MainButton.onClick(() => {
+    if (!isUnlocked) {
+      unlockDemo('client');
+    } else {
+      exportCSV();
+    }
+  });
+}
+
+function haptic(type='light') {
+  if (tg && tg.HapticFeedback) {
+    tg.HapticFeedback.impactOccurred(type);
+  }
+}
+
+function fmtRub(val) {
+  return Math.round(val).toLocaleString('ru-RU') + ' ₽';
+}
+
+function syncPair(slId, inId) {
+  const sl = document.getElementById(slId);
+  const inp = document.getElementById(inId);
+  sl.addEventListener('input', () => { inp.value = sl.value; haptic('light'); recalc(); });
+  inp.addEventListener('input', () => { sl.value = inp.value; recalc(); });
+}
+syncPair('slArea', 'inArea');
+syncPair('slHeight', 'inHeight');
+syncPair('slBath', 'inBath');
+
+['inRegion', 'inIdxW', 'inIdxM', 'optDem', 'optElsan', 'optFurn'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => { haptic('medium'); recalc(); });
+});
+
+document.getElementById('searchInput').addEventListener('input', recalc);
+document.querySelectorAll('.pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.sec;
+    haptic('light');
+    recalc();
+  });
+});
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  el.classList.add('active');
+  haptic('light');
+}
+
+function computeModel() {
+  const S_total = Math.max(10, parseFloat(document.getElementById('inArea').value) || 30);
+  const H_ceil = Math.max(2.0, parseFloat(document.getElementById('inHeight').value) || 2.7);
+  const S_bath = Math.min(S_total - 4, Math.max(1.5, parseFloat(document.getElementById('inBath').value) || 4));
+  const K_reg = parseFloat(document.getElementById('inRegion').value) || 1.0;
+  const idxW = parseFloat(document.getElementById('inIdxW').value) || 1.0;
+  const idxM = parseFloat(document.getElementById('inIdxM').value) || 1.0;
+
+  const useDem = document.getElementById('optDem').checked;
+  const useElsan = document.getElementById('optElsan').checked;
+  const useFurn = document.getElementById('optFurn').checked;
+
+  const S_dry = Math.max(0, S_total - S_bath);
+  const P_dry = 42 * Math.sqrt(S_dry / 26);
+  const W_dry = P_dry * (H_ceil - 0.20);
+  const P_bath = 4 * Math.sqrt(S_bath);
+  const W_bath = P_bath * (H_ceil - 0.20);
+  const S_tile = W_bath + S_bath;
+  const W_all = W_dry + W_bath;
+
+  const secTotals = {
+    dem: { w: 0, m: 0 },
+    rough: { w: 0, m: 0 },
+    eng: { w: 0, m: 0 },
+    fin: { w: 0, m: 0 },
+    elsan: { w: 0, m: 0 },
+    furn: { w: 0, m: 0 }
+  };
+
+  const computedItems = RAW_DATA.map(row => {
+    const [no, sec, name, unit, origVol, basePrice, drv, mats] = row;
+    let enabled = true;
+    if (sec === 'dem' && !useDem) enabled = false;
+    if (sec === 'elsan' && !useElsan) enabled = false;
+    if (sec === 'furn' && !useFurn) enabled = false;
+
+    let vol = 0;
+    if (enabled && origVol > 0) {
+      if (drv === 'S_total') vol = S_total * (origVol / 30);
+      else if (drv === 'S_dry') vol = S_dry * (origVol / 26);
+      else if (drv === 'P_dry') vol = P_dry * (origVol / 42);
+      else if (drv === 'W_dry') vol = W_dry * (origVol / 105);
+      else if (drv === 'W_bath') vol = W_bath * (origVol / 20);
+      else if (drv === 'S_tile') vol = S_tile * (origVol / 24);
+      else if (drv === 'W_all') vol = W_all * (origVol / 125);
+      else if (drv === 'L_scale') vol = origVol * (S_total / 30);
+      else vol = origVol;
+    }
+    vol = Math.round(vol * 100) / 100;
+
+    const unitPrice = sec === 'furn' ? basePrice * idxM : basePrice * K_reg * idxW;
+    const wCost = sec === 'furn' ? 0 : vol * unitPrice;
+    let mCost = sec === 'furn' ? vol * unitPrice : 0;
+
+    const compMats = mats.map(m => {
+      const key = m[0] + '|' + m[1];
+      const cat = matCatalog[key];
+      const mPrice = cat.curPrice === cat.basePrice ? cat.curPrice * idxM : cat.curPrice;
+      const mVol = Math.round(vol * m[2] * 100) / 100;
+      const cost = mVol * mPrice;
+      mCost += cost;
+      return { name: m[0], unit: m[1], vol: mVol, price: mPrice, cost };
+    });
+
+    secTotals[sec].w += wCost;
+    secTotals[sec].m += mCost;
+
+    return { no, sec, name, unit, vol, unitPrice, wCost, mCost, total: wCost + mCost, mats: compMats };
+  });
+
+  const repairW = secTotals.dem.w + secTotals.rough.w + secTotals.eng.w + secTotals.fin.w + secTotals.elsan.w;
+  const repairM = secTotals.dem.m + secTotals.rough.m + secTotals.eng.m + secTotals.fin.m + secTotals.elsan.m;
+  const delivMat = repairM * 0.10;
+  const furnTotal = secTotals.furn.m;
+  const delivFurn = furnTotal * 0.15;
+  const subTotal = repairW + repairM + delivMat + furnTotal + delivFurn;
+  const reserve = subTotal * 0.05;
+  const grandTotal = subTotal + reserve;
+
+  return {
+    S_total, H_ceil, S_bath, S_dry, P_dry, W_dry, S_tile,
+    secTotals, repairW, repairM, delivMat, furnTotal, delivFurn, reserve, grandTotal,
+    items: computedItems
+  };
+}
+
+function recalc() {
+  const m = computeModel();
+  document.getElementById('kpiTotal').textContent = fmtRub(m.grandTotal);
+  document.getElementById('kpiPerM2').textContent = fmtRub(m.grandTotal / m.S_total) + '/м²';
+  document.getElementById('kpiSplit').textContent = `Работы: ${fmtRub(m.repairW)} • Мат.: ${fmtRub(m.repairM + m.delivMat)}`;
+
+  document.getElementById('gFloorDry').textContent = m.S_dry.toFixed(1) + ' м²';
+  document.getElementById('gPerimDry').textContent = m.P_dry.toFixed(1) + ' м';
+  document.getElementById('gWallDry').textContent = m.W_dry.toFixed(1) + ' м²';
+  document.getElementById('gTile').textContent = m.S_tile.toFixed(1) + ' м²';
+
+  // Render Section Summary
+  const sumEl = document.getElementById('sectionsSummary');
+  let html = '';
+  Object.keys(SEC_NAMES).forEach(sec => {
+    const w = m.secTotals[sec].w;
+    const mat = m.secTotals[sec].m;
+    const tot = w + mat;
+    const wPct = tot > 0 ? (w / tot) * 100 : 0;
+    const mPct = tot > 0 ? (mat / tot) * 100 : 0;
+    html += `
+      <div class="sec-item">
+        <div class="sec-top"><span>${SEC_NAMES[sec]}</span><span>${fmtRub(tot)}</span></div>
+        <div class="sec-sub"><span>Работы: ${fmtRub(w)}</span><span>Материалы: ${fmtRub(mat)}</span></div>
+        <div class="bar-bg"><div class="bar-w" style="width:${wPct}%"></div><div class="bar-m" style="width:${mPct}%"></div></div>
+      </div>`;
+  });
+  html += `
+    <div class="sec-item">
+      <div class="sec-top"><span>Доставка материалов (10%) и сборка (15%)</span><span>${fmtRub(m.delivMat + m.delivFurn)}</span></div>
+    </div>
+    <div class="sec-item">
+      <div class="sec-top"><span>Резерв на непредвиденные расходы (5%)</span><span>${fmtRub(m.reserve)}</span></div>
+    </div>`;
+  sumEl.innerHTML = html;
+
+  // Render Estimate List
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const listEl = document.getElementById('estimateList');
+  let filtered = m.items.filter(it => {
+    if (currentFilter !== 'all' && it.sec !== currentFilter) return false;
+    if (q && !it.name.toLowerCase().includes(q) && !it.mats.some(x => x.name.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  if (!isUnlocked) {
+    filtered = filtered.slice(0, 6);
+  }
+
+  let estHtml = filtered.map(it => {
+    let matsHtml = '';
+    if (it.mats.length > 0) {
+      matsHtml = '<div class="mat-list">' + it.mats.map(x =>
+        `<div>• ${x.name}: ${x.vol} ${x.unit} × ${fmtRub(x.price)} = <b>${fmtRub(x.cost)}</b></div>`
+      ).join('') + '</div>';
+    }
+    return `
+      <div class="work-row">
+        <div class="work-name">${it.no}. ${it.name}</div>
+        <div class="work-meta">
+          <span>Объем: <b>${it.vol} ${it.unit}</b> × ${fmtRub(it.unitPrice)}</span>
+          <span style="color:var(--text); font-weight:700;">${fmtRub(it.total)}</span>
+        </div>
+        ${matsHtml}
+      </div>`;
+  }).join('');
+
+  if (!isUnlocked) {
+    estHtml += `
+      <div style="text-align:center; padding:16px 8px;">
+        <div style="font-size:12px; color:var(--hint); margin-bottom:10px;">
+          Показаны первые 6 позиций из 85. Полная ведомость и экспорт в Excel открываются после оплаты.
+        </div>
+        <button class="btn-primary" onclick="unlockDemo('client')">Открыть все 85 позиций и скачать Excel — 390 ₽</button>
+      </div>`;
+  }
+  listEl.innerHTML = estHtml;
+}
+
+function renderMaterialsEditor() {
+  const el = document.getElementById('materialsEditor');
+  const keys = Object.keys(matCatalog).slice(0, 25);
+  el.innerHTML = keys.map(k => {
+    const item = matCatalog[k];
+    return `
+      <div class="row-between">
+        <div style="padding-right:8px;">
+          <div style="font-weight:600; font-size:12px;">${item.name}</div>
+          <div style="font-size:11px; color:var(--hint);">Ед. изм.: ${item.unit} (база: ${item.basePrice} ₽)</div>
+        </div>
+        <input type="number" class="num-input" value="${item.curPrice}" step="1"
+          onchange="updateMatPrice('${k.replace(/'/g, "\\'")}', this.value)">
+      </div>`;
+  }).join('');
+}
+
+function updateMatPrice(key, val) {
+  if (matCatalog[key]) {
+    matCatalog[key].curPrice = Math.max(0, parseFloat(val) || 0);
+    haptic('light');
+    recalc();
+  }
+}
+
+function unlockDemo(tier) {
+  haptic('heavy');
+  isUnlocked = true;
+  unlockTier = tier;
+
+  const badge = document.getElementById('accessBadge');
+  badge.textContent = tier === 'pro' ? 'Тариф Прораб' : 'Оплачено';
+  badge.className = 'unlocked-badge';
+
+  document.getElementById('estLockTag').textContent = 'Полный доступ';
+  document.getElementById('estLockTag').className = 'unlocked-badge';
+
+  document.getElementById('blurPreview').style.display = 'none';
+  const btnC = document.getElementById('btnBuyClient');
+  btnC.textContent = '📥 Скачать готовую смету (.csv / Excel)';
+  btnC.onclick = exportCSV;
+
+  const btnP = document.getElementById('btnBuyPro');
+  btnP.textContent = '📤 Отправить расчет в чат Telegram-бота';
+  btnP.onclick = sendToBot;
+
+  if (tg) {
+    tg.MainButton.setText('📥 Скачать смету в Excel');
+  }
+  recalc();
+}
+
+function exportCSV() {
+  haptic('medium');
+  const m = computeModel();
+  let lines = ['№;Раздел;Наименование;Ед. изм.;Объем;Цена;Работы;Материалы;Итого'];
+  m.items.forEach(it => {
+    lines.push(`${it.no};${SEC_NAMES[it.sec]};${it.name};${it.unit};${it.vol};${it.unitPrice.toFixed(2)};${it.wCost.toFixed(2)};${it.mCost.toFixed(2)};${it.total.toFixed(2)}`);
+    it.mats.forEach(mat => {
+      lines.push(`;${SEC_NAMES[it.sec]};  • ${mat.name};${mat.unit};${mat.vol};${mat.price.toFixed(2)};0;${mat.cost.toFixed(2)};${mat.cost.toFixed(2)}`);
+    });
+  });
+  lines.push(`;;ИТОГО БЮДЖЕТ ПРОЕКТА;;;;${m.repairW.toFixed(2)};${(m.grandTotal - m.repairW).toFixed(2)};${m.grandTotal.toFixed(2)}`);
+
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `СметаПро_${m.S_total}м2.csv`;
+  a.click();
+}
+
+function sendToBot() {
+  const m = computeModel();
+  const payload = {
+    action: 'generate_xlsx',
+    tier: unlockTier || 'client',
+    area: m.S_total,
+    height: m.H_ceil,
+    bath: m.S_bath,
+    total: Math.round(m.grandTotal)
+  };
+  if (tg) {
+    tg.sendData(JSON.stringify(payload));
+  } else {
+    alert('Данные для генерации .xlsx переданы боту:\n' + JSON.stringify(payload, null, 2));
+  }
+}
+
+renderMaterialsEditor();
+recalc();
+</script>
+</body>
+</html>
