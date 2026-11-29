@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>СметаПро — Калькулятор ремонта</title>
+<title>СметаПро v4 — Калькулятор ремонта</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
@@ -47,6 +47,17 @@
     font-size: 12px; font-weight: 700; text-transform: uppercase;
     color: var(--hint); letter-spacing: 0.5px; margin-bottom: 12px;
     display: flex; justify-content: space-between; align-items: center;
+  }
+  .room-pills {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px;
+  }
+  .room-btn {
+    padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-weight: 700; font-size: 12px;
+    text-align: center; cursor: pointer; transition: 0.15s;
+  }
+  .room-btn.active {
+    background: var(--btn); color: var(--btn-text); border-color: var(--btn);
   }
   .slider-group { margin-bottom: 14px; }
   .slider-group:last-child { margin-bottom: 0; }
@@ -144,6 +155,10 @@
     background: rgba(5, 150, 105, 0.14); color: var(--green);
     padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
   }
+  .status-banner {
+    background: var(--amber-bg); color: var(--amber); padding: 10px 12px;
+    border-radius: 10px; font-size: 12px; margin-bottom: 12px; display: none;
+  }
 </style>
 </head>
 <body>
@@ -151,7 +166,7 @@
 <div class="header">
   <div class="header-top">
     <div class="brand">СметаПро • Калькулятор ремонта</div>
-    <div class="badge" id="hdrBadge">База 85 поз.</div>
+    <div class="badge" id="hdrBadge">v4 • Загрузка...</div>
   </div>
   <div class="kpi-row">
     <div>
@@ -166,10 +181,22 @@
 </div>
 
 <div class="container">
+  <div id="statusBanner" class="status-banner"></div>
+
   <!-- VIEW 1: CALCULATOR -->
   <div id="view-calc" class="view active">
     <div class="card">
-      <div class="card-title">1. Параметры квартиры</div>
+      <div class="card-title">
+        <span>1. Тип и параметры квартиры</span>
+        <span id="roomCoefBadge" style="color:var(--accent);">K_стен = 1.00 • Дверей: 2</span>
+      </div>
+      <div class="room-pills" id="roomPills">
+        <button class="room-btn" data-rooms="0" data-label="Студия" data-k="0.73" data-doors="1" data-win="1" data-el="0.85">Студия</button>
+        <button class="room-btn active" data-rooms="1" data-label="1-комнатная" data-k="1.00" data-doors="2" data-win="2" data-el="1.00">1-комн</button>
+        <button class="room-btn" data-rooms="2" data-label="2-комнатная" data-k="1.12" data-doors="3" data-win="3" data-el="1.35">2-комн</button>
+        <button class="room-btn" data-rooms="3" data-label="3-комнатная" data-k="1.28" data-doors="4" data-win="4" data-el="1.75">3-комн</button>
+        <button class="room-btn" data-rooms="4" data-label="4-комнатная" data-k="1.38" data-doors="5" data-win="5" data-el="2.15">4-комн</button>
+      </div>
       <div class="slider-group">
         <div class="slider-hdr">
           <span class="slider-lbl">Общая площадь квартиры, м²</span>
@@ -194,11 +221,11 @@
     </div>
 
     <div class="card">
-      <div class="card-title">2. Автоматическая геометрия</div>
+      <div class="card-title">2. Геометрия и узлы (по комнатности)</div>
       <div class="geom-grid">
         <div class="geom-box"><div class="geom-val" id="gFloorDry">26.0 м²</div><div class="geom-lbl">Полы без с/у (ламинат)</div></div>
-        <div class="geom-box"><div class="geom-val" id="gPerimDry">42.0 м</div><div class="geom-lbl">Периметр сухих комнат</div></div>
         <div class="geom-box"><div class="geom-val" id="gWallDry">105.0 м²</div><div class="geom-lbl">Стены под покраску/обои</div></div>
+        <div class="geom-box"><div class="geom-val" id="gDoorsWin">2 шт. / 2 шт.</div><div class="geom-lbl">Межкомн. двери / Окна</div></div>
         <div class="geom-box"><div class="geom-val" id="gTile">24.0 м²</div><div class="geom-lbl">Плитка и ГИ в санузле</div></div>
       </div>
     </div>
@@ -246,18 +273,18 @@
         <span id="accessBadge" class="badge" style="background:var(--amber-bg); color:var(--amber);">Freemium</span>
       </div>
       <div style="font-size:12px; color:var(--hint);">
-        Детальная ведомость по всем 85 видам работ и 73 материалам с нормами расхода, ценами магазинов и формулами пересчета.
+        Детальная ведомость по всем 85 видам работ и 74 материалам (включая дверные блоки) с нормами расхода и формулами пересчета.
       </div>
       <div class="blur-preview" id="blurPreview">
         <div class="blur-row"><span>24. Устройство стяжки по маякам (30 м²)</span><span>72 744 ₽</span></div>
         <div class="blur-row"><span>31. Штукатурка стен гипсовая (105 м²)</span><span>194 932 ₽</span></div>
-        <div class="blur-row"><span>52. Укладка кафельной плитки (24 м²)</span><span>105 697 ₽</span></div>
+        <div class="blur-row"><span>57. Монтаж межкомнатных дверей + блоки</span><span>48 000 ₽</span></div>
         <div class="blur-overlay">🔒 Детализация 85 позиций доступна после оплаты</div>
       </div>
-      <button class="btn-primary" id="btnBuyClient" onclick="unlockDemo('client')">
+      <button class="btn-primary" id="btnBuyClient" onclick="requestPayment('client')">
         Получить смету в Excel — 390 ₽
       </button>
-      <button class="btn-outline" id="btnBuyPro" onclick="unlockDemo('pro')">
+      <button class="btn-outline" id="btnBuyPro" onclick="requestPayment('pro')">
         Тариф «Прораб» (открытый шаблон + правка цен) — 1 490 ₽
       </button>
     </div>
@@ -306,7 +333,29 @@
 </div>
 
 <script>
-const RAW_DATA = [["1","dem","Демонтаж антресолей, встроенных шкафов","м2",5.0,1300.0,"L_scale",[]],["2","dem","Демонтаж карнизов","м",42.0,250.0,"P_dry",[]],["3","dem","Демонтаж межкомнатных дверей","шт.",3.0,800.0,"Fixed",[]],["4","dem","Демонтаж плинтусов","м",42.0,100.0,"P_dry",[]],["5","dem","Демонтаж напольного покрытия","м2",26.0,140.0,"S_dry",[]],["6","dem","Демонтаж межкомнатных перегородок","м2",15.0,700.0,"L_scale",[]],["7","dem","Демонаж штукатурки с обоями","м2",67.5,200.0,"W_dry",[]],["8","dem","Демонтаж кафельной плитки в ванной и на кухне","м2",20.0,460.0,"S_tile",[]],["9","dem","Демонтаж подоконников","м2",1.5,700.0,"Fixed",[]],["10","dem","Демонтаж смесителей","шт.",2.0,200.0,"Fixed",[]],["11","dem","Демонтаж ванны","шт.",1.0,1200.0,"Fixed",[]],["12","dem","Демонтаж раковины","шт.",2.0,600.0,"Fixed",[]],["13","dem","Демонтаж унитаза","шт.",1.0,1000.0,"Fixed",[]],["14","dem","Демонтаж труб в/с","м",10.0,200.0,"Fixed",[]],["15","dem","Демонтаж труб канализации","м",5.0,400.0,"Fixed",[]],["16","dem","Демонтаж батарей отопления","шт.",2.0,800.0,"Fixed",[]],["17","dem","Демонтаж розеток и выключателей","шт.",10.0,130.0,"L_scale",[]],["18","dem","Демонтаж светильника","шт.",3.0,200.0,"L_scale",[]],["19","dem","Демонтаж люстры","шт.",2.0,400.0,"Fixed",[]],["20","dem","Демонтаж электрощита","шт.",1.0,1200.0,"Fixed",[]],["21","dem","Демонтаж электрокабеля","м",30.0,40.0,"L_scale",[]],["22","dem","Вывоз мусора","16 м3",3.0,16500.0,"L_scale",[]],["23","rough","Грунтовка пола","м2",26.0,80.0,"S_dry",[["Грунтовка","л",0.5,131.7]]],["24","rough","Устройство стяжки по маякам до 6 см","м2",30.0,1100.0,"S_total",[["Маяки","м",1.2,16.0],["Сухая стяжка","кг",120.0,10.88]]],["25","rough","Устройство наливного пола","м2",26.0,560.0,"S_dry",[["Наливной пол","кг",7.5,17.05]]],["26","rough","Гидроизоляция пола и стен обмазочная","м2",24.0,400.0,"S_tile",[["Гидроизоляция жидкая","кг",0.6,355.88]]],["27","rough","Кладка стен из пеноблока","м2",10.0,1600.0,"L_scale",[["Пеноблоки","м3",0.1,8333.33],["Клей для пеноблоков","баллон",0.05,777.0]]],["28","rough","Грунтовка стен","м2",125.0,70.0,"W_all",[["Грунтовка","л",0.5,131.7]]],["29","rough","Обшивка стен ГКЛ с каркасом в один слой","м2",0.0,1000.0,"Fixed",[]],["30","rough","Устройство сложных конструкций из ГКЛ","м2",2.0,2600.0,"Fixed",[["ГКЛ","м2",1.1,242.08],["Саморезы","шт.",30.0,1.45],["Направляющий профиль","м",3.0,74.67],["Потолочный профиль","м",1.0,105.0]]],["31","rough","Штукатурка стен по маякам до 5 см гипсовой смесью","м2",105.0,1000.0,"W_dry",[["Штукатурка гипсовая","кг",50.0,17.13]]],["32","rough","Штукатурка стен по маякам до 5 см цементной смесью","м2",20.0,1100.0,"W_bath",[["Штукатурка цементная","кг",80.0,11.92]]],["33","rough","Демонтаж/монтаж окон","м2",4.5,10000.0,"Fixed",[]],["34","eng","Установка батарей отопления со сваркой отводов","шт.",2.0,6500.0,"Fixed",[["Батарея отопления","шт.",1.0,6336.0],["Кран шаровый 3/4 с американкой","шт.",2.0,1141.0],["Монтажный комплект","шт.",1.0,334.0]]],["35","eng","Штробление кирпичных стен под трубы","м",5.0,1150.0,"Fixed",[]],["36","eng","Разводка труб водоснабжения","м",15.0,400.0,"Fixed",[["Труба 16-2,2 мм","м",1.1,102.0],["Планка для смесителя ванны","шт.",0.066667,136.0],["Переходник с накидной гайкой 1/2-16 мм","шт.",0.4,187.0],["Гильза 16 мм","шт.",0.8,86.0]]],["37","eng","Установка водорозетки","шт.",6.0,1000.0,"Fixed",[["Водорозетка 1/2-16 мм","шт.",1.0,363.0],["Гильза 16 мм","шт.",1.0,86.0]]],["38","eng","Разводка труб канализации","м",4.0,500.0,"Fixed",[["Манжета чугун-110","шт.",0.25,132.0],["Тройник 110-50","шт.",0.25,103.0],["Труба 50 1 м","шт.",0.5,101.0],["Труба 50 2 м","шт.",0.25,177.0],["Тройник 45-50","шт.",0.5,54.0],["Угол 45-50","шт.",0.5,25.0],["Манжета для унитаза","шт.",0.25,287.0]]],["39","eng","Установка коллектора","шт.",2.0,2000.0,"Fixed",[["Коллектор 3/4-1/2-3 места","шт.",0.5,878.0],["Коллектор 3/4-1/2-2 места","шт.",1.0,944.0],["Заглушка 3/4","шт.",1.0,164.0]]],["40","eng","Установка кранов шаровых","шт.",1.0,600.0,"Fixed",[["Кран шаровый проходной 1/2-3/4","шт.",1.0,798.0]]],["41","eng","Монтаж инсталляции","шт.",1.0,7800.0,"Fixed",[["Инсталляция","шт.",1.0,15990.0]]],["42","eng","Монтаж ванной","шт.",1.0,6000.0,"Fixed",[["Ванна","шт.",1.0,14415.0],["Слив-перелив","шт.",1.0,513.0]]],["43","eng","Сверление отверстий c установкой подрозетников","шт.",20.0,700.0,"L_scale",[["Подрозетник","шт.",1.0,15.6]]],["44","eng","Штробление кирпичных стен под электрокабель","м",24.0,700.0,"L_scale",[]],["45","eng","Прокладка кабеля в ПВХ гофре","м",60.0,160.0,"L_scale",[["Гофра","м",1.0,28.6],["Крепеж для гофры","шт.",1.0,3.64],["Кабель 3*2,5","м",1.1,110.0]]],["46","eng","Заделка штроб","м",24.0,90.0,"L_scale",[]],["47","eng","Устройство ниши под электрощит","шт.",1.0,3000.0,"Fixed",[]],["48","eng","Монтаж электрощита до 12 автомаов","шт.",1.0,2500.0,"Fixed",[["Электрощит скрытого монтажа","шт.",1.0,950.0]]],["49","eng","Установка автомата","шт.",4.0,400.0,"Fixed",[["Автомат 10 А","шт.",1.0,372.0]]],["50","eng","Установка дифавтомата","шт.",5.0,500.0,"Fixed",[["Дифавтомат 16 А","шт.",1.0,1394.0]]],["51","eng","Подключение к вводному щиту","шт.",1.0,1500.0,"Fixed",[["Двухполюсный автомат 40 А","шт.",1.0,725.0],["Кабель 3*4","м",5.0,36.62]]],["52","fin","Окраска труб диаметром до 50 мм","м",16.0,200.0,"Fixed",[["Краска универсальная","л",0.052333,2230.0],["Кисть 50 мм","шт.",0.0625,247.0]]],["52","fin","Укладка кафельной плитки с затиркой","м2",24.0,2000.0,"S_tile",[["Кафельная плитка","м2",1.1,2177.0],["Затирка","кг",0.083333,112.0]]],["53","fin","Шпаклека стен думя слоями с ошкуриваием под покраску","м2",105.0,700.0,"W_dry",[["Шпаклевка гипсовая","кг",2.0,29.12],["Шпаклевка финишная","кг",0.625,79.11]]],["54","fin","Оклейка стен стеклохолстом","м2",105.0,400.0,"W_dry",[["Стеклохолст","м2",1.1,34.72],["Стеклоклей","кг",0.5,136.8],["Кисть 70 мм","шт.",0.009524,560.0],["Валик 250 мм","шт.",0.019048,266.0]]],["55","fin","Окраска стен в два слоя","м2",105.0,320.0,"W_dry",[["Краска универсальная","л",0.1,2230.0],["Кисть 50 мм","шт.",0.009524,247.0],["Кисть 70 мм","шт.",0.009524,560.0],["Валик 250 мм","шт.",0.019048,266.0],["Валик 110 мм","шт.",0.009524,288.0]]],["56","fin","Монтаж натяжного потолка","м2",30.0,1000.0,"S_total",[]],["57","fin","Монтаж межкомнатных дверей","шт.",2.0,25000.0,"Fixed",[]],["58","fin","Укладка ламината","м2",26.0,620.0,"S_dry",[["Подложка","м2",1.1,0.0],["Кварцвинил","м2",1.1,2500.0]]],["59","fin","Монтаж плинтусов","м",42.0,200.0,"P_dry",[["Плинтус","м",1.1,100.45]]],["60","fin","Установка подоконников","м",3.0,1200.0,"Fixed",[["Подоконник пластиковый","м",1.1,740.5]]],["61","fin","Установка вентрешеток","шт.",2.0,400.0,"Fixed",[["Вентрешетка","шт.",1.0,121.0]]],["62","fin","Установка декоративных уголков","м",25.0,200.0,"Fixed",[["Уголок декоративный","м",1.1,60.37],["Клей монтажный","шт.",0.04,505.0]]],["63","elsan","Установка унитаза","шт.",1.0,2500.0,"Fixed",[["Унитаз подвесной","шт.",1.0,13945.0]]],["64","elsan","Установка раковины","шт.",1.0,2400.0,"Fixed",[["Раковина для стиральной машины","шт.",1.0,9151.0],["Сифон для раковины","шт.",1.0,304.0]]],["65","elsan","Установка шкафа с зеркалом","шт.",1.0,2000.0,"Fixed",[["Шкаф с зеркалом","шт.",1.0,4900.0]]],["66","elsan","Установка смесителя с душем","шт.",1.0,2000.0,"Fixed",[["Смеситель с душем","шт.",1.0,8155.0]]],["67","elsan","Установка смесителя раковины","шт.",1.0,1000.0,"Fixed",[["Смеситель для раковины","шт.",1.0,5250.0]]],["68","elsan","Установка полотенцесушителя электрического","шт.",1.0,1200.0,"Fixed",[["Полотенцесушитель электрический","шт.",1.0,7258.0]]],["69","elsan","Установка светильников, люстр","шт.",6.0,500.0,"Fixed",[["Светильник круглый","шт.",0.666667,3000.0],["Люстра","шт.",0.333333,5000.0]]],["70","elsan","Установка розетки, выключателя","шт.",20.0,350.0,"Fixed",[["Розетка","шт.",0.8,235.0],["Выключатель","шт.",0.2,210.0]]],["71","furn","Кухня","шт.",1.0,100000.0,"Fixed",[]],["72","furn","Газовая панель","шт.",1.0,10000.0,"Fixed",[]],["73","furn","Вытяжка","шт.",1.0,10000.0,"Fixed",[]],["74","furn","Духовой шкаф","шт.",1.0,30000.0,"Fixed",[]],["75","furn","Шкаф водопроводной ниши","шт.",1.0,15000.0,"Fixed",[]],["76","furn","Стол кухонный","шт.",1.0,20000.0,"Fixed",[]],["77","furn","Стулья кухонные","шт.",3.0,5000.0,"Fixed",[]],["78","furn","Шкаф одежный","шт.",1.0,30000.0,"Fixed",[]],["79","furn","Диван","шт.",1.0,60000.0,"Fixed",[]],["80","furn","Прихожая","шт.",1.0,20000.0,"Fixed",[]],["81","furn","Кресло","шт.",1.0,10000.0,"Fixed",[]],["82","furn","Стол журнальный","шт.",1.0,10000.0,"Fixed",[]],["83","furn","Тумба под телевизор","шт.",1.0,30000.0,"Fixed",[]],["84","furn","Рулонная штора 50 см","шт.",5.0,774.0,"Fixed",[]]];
+const SEC_MAP = {
+  'Демонтаж': 'dem',
+  'Черновая отделка': 'rough',
+  'Инженерные системы': 'eng',
+  'Чистовая отделка': 'fin',
+  'Электрика/сантехника': 'elsan',
+  'Мебель и бытовая техника': 'furn'
+};
+
+const DRV_MAP = {
+  'Общая площадь (S_общ)': 'S_total',
+  'Площадь полов без с/у (S_пол)': 'S_dry',
+  'Периметр сухих комнат (P_сух)': 'P_dry',
+  'Стены комнат/кухни (S_стен_сух)': 'W_dry',
+  'Стены санузла (S_стен_су)': 'W_bath',
+  'Плитка и ГИ санузла (S_плитка)': 'S_tile',
+  'Все стены квартиры (S_стен_общ)': 'W_all',
+  'По комнатности (двери: 1/2/3/4/5)': 'R_doors',
+  'По комнатности (окна/радиаторы: 1/2/3/4/5)': 'R_win',
+  'По комнатности (электрика/свет)': 'R_el',
+  'Масштаб от площади (S_общ / 30)': 'L_scale',
+  'Фиксированный узел (константа)': 'Fixed'
+};
 
 const SEC_NAMES = {
   dem: '1. Демонтаж и вывоз мусора',
@@ -317,20 +366,18 @@ const SEC_NAMES = {
   furn: '6. Мебель и бытовая техника'
 };
 
-// Build unique material catalog
+let RAW_DATA = [];
 const matCatalog = {};
-RAW_DATA.forEach(item => {
-  item[7].forEach(m => {
-    const key = m[0] + '|' + m[1];
-    if (!matCatalog[key]) {
-      matCatalog[key] = { name: m[0], unit: m[1], basePrice: m[3], curPrice: m[3] };
-    }
-  });
-});
-
 let isUnlocked = false;
 let unlockTier = null;
 let currentFilter = 'all';
+
+let selectedRooms = 1;
+let roomTypeLabel = '1-комнатная';
+let kRoomWall = 1.00;
+let nDoors = 2;
+let nWindows = 2;
+let kElec = 1.00;
 
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) {
@@ -340,7 +387,7 @@ if (tg) {
   tg.MainButton.show();
   tg.MainButton.onClick(() => {
     if (!isUnlocked) {
-      unlockDemo('client');
+      requestPayment('client');
     } else {
       exportCSV();
     }
@@ -355,6 +402,55 @@ function haptic(type='light') {
 
 function fmtRub(val) {
   return Math.round(val).toLocaleString('ru-RU') + ' ₽';
+}
+
+document.querySelectorAll('.room-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.room-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedRooms = parseInt(btn.dataset.rooms, 10);
+    roomTypeLabel = btn.dataset.label;
+    kRoomWall = parseFloat(btn.dataset.k);
+    nDoors = parseInt(btn.dataset.doors, 10);
+    nWindows = parseInt(btn.dataset.win, 10);
+    kElec = parseFloat(btn.dataset.el);
+    document.getElementById('roomCoefBadge').textContent = `K_стен = ${kRoomWall.toFixed(2)} • Дверей: ${nDoors}`;
+    haptic('medium');
+    recalc();
+  });
+});
+
+async function initApp() {
+  try {
+    const resp = await fetch('estimate_data_v4.json?v=' + Date.now());
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const jsonItems = await resp.json();
+
+    RAW_DATA = jsonItems.map(it => {
+      const secCode = SEC_MAP[it.sec] || 'fin';
+      const drvCode = DRV_MAP[it.drv] || 'Fixed';
+      const mats = (it.materials || []).map(m => [m.name, m.unit, Number(m.ratio), Number(m.price)]);
+      return [String(it.no), secCode, it.name, it.unit, Number(it.orig_vol), Number(it.price), drvCode, mats];
+    });
+
+    RAW_DATA.forEach(item => {
+      item[7].forEach(m => {
+        const key = m[0] + '|' + m[1];
+        if (!matCatalog[key]) {
+          matCatalog[key] = { name: m[0], unit: m[1], basePrice: m[3], curPrice: m[3] };
+        }
+      });
+    });
+
+    document.getElementById('hdrBadge').textContent = `v4 • ${RAW_DATA.length} поз.`;
+    renderMaterialsEditor();
+    recalc();
+  } catch (err) {
+    const banner = document.getElementById('statusBanner');
+    banner.style.display = 'block';
+    banner.textContent = 'Не удалось загрузить estimate_data_v4.json. Убедитесь, что файл загружен в ту же папку на хостинге, что и index.html.';
+    document.getElementById('hdrBadge').textContent = 'Ошибка базы';
+  }
 }
 
 function syncPair(slId, inId) {
@@ -403,9 +499,10 @@ function computeModel() {
   const useFurn = document.getElementById('optFurn').checked;
 
   const S_dry = Math.max(0, S_total - S_bath);
-  const P_dry = 42 * Math.sqrt(S_dry / 26);
+  const P_dry = 42 * kRoomWall * Math.sqrt(S_dry / 26);
   const W_dry = P_dry * (H_ceil - 0.20);
-  const P_bath = 4 * Math.sqrt(S_bath);
+  const bathSplitFactor = selectedRooms >= 2 ? 1.25 : 1.0;
+  const P_bath = 4 * Math.sqrt(S_bath) * bathSplitFactor;
   const W_bath = P_bath * (H_ceil - 0.20);
   const S_tile = W_bath + S_bath;
   const W_all = W_dry + W_bath;
@@ -435,6 +532,9 @@ function computeModel() {
       else if (drv === 'W_bath') vol = W_bath * (origVol / 20);
       else if (drv === 'S_tile') vol = S_tile * (origVol / 24);
       else if (drv === 'W_all') vol = W_all * (origVol / 125);
+      else if (drv === 'R_doors') vol = Math.round(nDoors * (origVol / 2));
+      else if (drv === 'R_win') vol = nWindows * (origVol / 2);
+      else if (drv === 'R_el') vol = Math.round(kElec * origVol);
       else if (drv === 'L_scale') vol = origVol * (S_total / 30);
       else vol = origVol;
     }
@@ -470,24 +570,25 @@ function computeModel() {
   const grandTotal = subTotal + reserve;
 
   return {
-    S_total, H_ceil, S_bath, S_dry, P_dry, W_dry, S_tile,
+    rooms: selectedRooms, roomType: roomTypeLabel, kRoomWall, nDoors, nWindows, kElec,
+    S_total, H_ceil, S_bath, S_dry, P_dry, W_dry, S_tile, K_reg, idxW, idxM, useDem, useElsan, useFurn,
     secTotals, repairW, repairM, delivMat, furnTotal, delivFurn, reserve, grandTotal,
     items: computedItems
   };
 }
 
 function recalc() {
+  if (!RAW_DATA.length) return;
   const m = computeModel();
   document.getElementById('kpiTotal').textContent = fmtRub(m.grandTotal);
   document.getElementById('kpiPerM2').textContent = fmtRub(m.grandTotal / m.S_total) + '/м²';
   document.getElementById('kpiSplit').textContent = `Работы: ${fmtRub(m.repairW)} • Мат.: ${fmtRub(m.repairM + m.delivMat)}`;
 
   document.getElementById('gFloorDry').textContent = m.S_dry.toFixed(1) + ' м²';
-  document.getElementById('gPerimDry').textContent = m.P_dry.toFixed(1) + ' м';
   document.getElementById('gWallDry').textContent = m.W_dry.toFixed(1) + ' м²';
+  document.getElementById('gDoorsWin').textContent = `${m.nDoors} шт. / ${m.nWindows} шт.`;
   document.getElementById('gTile').textContent = m.S_tile.toFixed(1) + ' м²';
 
-  // Render Section Summary
   const sumEl = document.getElementById('sectionsSummary');
   let html = '';
   Object.keys(SEC_NAMES).forEach(sec => {
@@ -512,7 +613,6 @@ function recalc() {
     </div>`;
   sumEl.innerHTML = html;
 
-  // Render Estimate List
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
   const listEl = document.getElementById('estimateList');
   let filtered = m.items.filter(it => {
@@ -547,9 +647,9 @@ function recalc() {
     estHtml += `
       <div style="text-align:center; padding:16px 8px;">
         <div style="font-size:12px; color:var(--hint); margin-bottom:10px;">
-          Показаны первые 6 позиций из 85. Полная ведомость и экспорт в Excel открываются после оплаты.
+          Показаны первые 6 позиций из ${RAW_DATA.length}. Полная ведомость и экспорт в Excel открываются после оплаты.
         </div>
-        <button class="btn-primary" onclick="unlockDemo('client')">Открыть все 85 позиций и скачать Excel — 390 ₽</button>
+        <button class="btn-primary" onclick="requestPayment('client')">Открыть все ${RAW_DATA.length} позиций и скачать Excel — 390 ₽</button>
       </div>`;
   }
   listEl.innerHTML = estHtml;
@@ -557,7 +657,7 @@ function recalc() {
 
 function renderMaterialsEditor() {
   const el = document.getElementById('materialsEditor');
-  const keys = Object.keys(matCatalog).slice(0, 25);
+  const keys = Object.keys(matCatalog);
   el.innerHTML = keys.map(k => {
     const item = matCatalog[k];
     return `
@@ -580,13 +680,38 @@ function updateMatPrice(key, val) {
   }
 }
 
-function unlockDemo(tier) {
+function requestPayment(tier) {
   haptic('heavy');
+  const m = computeModel();
+  const payload = {
+    action: 'generate_xlsx',
+    tier: tier || 'client',
+    rooms: m.rooms,
+    roomType: m.roomType,
+    area: m.S_total,
+    height: m.H_ceil,
+    bath: m.S_bath,
+    reg: m.K_reg,
+    idxW: m.idxW,
+    idxM: m.idxM,
+    dem: m.useDem,
+    elsan: m.useElsan,
+    furn: m.useFurn,
+    total: Math.round(m.grandTotal)
+  };
+  if (tg && tg.initData) {
+    tg.sendData(JSON.stringify(payload));
+  } else {
+    unlockDemo(tier);
+  }
+}
+
+function unlockDemo(tier) {
   isUnlocked = true;
   unlockTier = tier;
 
   const badge = document.getElementById('accessBadge');
-  badge.textContent = tier === 'pro' ? 'Тариф Прораб' : 'Оплачено';
+  badge.textContent = tier === 'pro' ? 'Тариф Прораб' : 'Оплачено (Демо)';
   badge.className = 'unlocked-badge';
 
   document.getElementById('estLockTag').textContent = 'Полный доступ';
@@ -599,7 +724,7 @@ function unlockDemo(tier) {
 
   const btnP = document.getElementById('btnBuyPro');
   btnP.textContent = '📤 Отправить расчет в чат Telegram-бота';
-  btnP.onclick = sendToBot;
+  btnP.onclick = () => requestPayment(tier);
 
   if (tg) {
     tg.MainButton.setText('📥 Скачать смету в Excel');
@@ -610,7 +735,8 @@ function unlockDemo(tier) {
 function exportCSV() {
   haptic('medium');
   const m = computeModel();
-  let lines = ['№;Раздел;Наименование;Ед. изм.;Объем;Цена;Работы;Материалы;Итого'];
+  let lines = [`Параметры объекта: ${m.roomType}; Площадь: ${m.S_total} м2; Высота: ${m.H_ceil} м; Санузел: ${m.S_bath} м2; Дверей: ${m.nDoors}; Окон: ${m.nWindows}`];
+  lines.push('№;Раздел;Наименование;Ед. изм.;Объем;Цена;Работы;Материалы;Итого');
   m.items.forEach(it => {
     lines.push(`${it.no};${SEC_NAMES[it.sec]};${it.name};${it.unit};${it.vol};${it.unitPrice.toFixed(2)};${it.wCost.toFixed(2)};${it.mCost.toFixed(2)};${it.total.toFixed(2)}`);
     it.mats.forEach(mat => {
@@ -623,29 +749,11 @@ function exportCSV() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `СметаПро_${m.S_total}м2.csv`;
+  a.download = `СметаПро_${m.roomType}_${m.S_total}м2.csv`;
   a.click();
 }
 
-function sendToBot() {
-  const m = computeModel();
-  const payload = {
-    action: 'generate_xlsx',
-    tier: unlockTier || 'client',
-    area: m.S_total,
-    height: m.H_ceil,
-    bath: m.S_bath,
-    total: Math.round(m.grandTotal)
-  };
-  if (tg) {
-    tg.sendData(JSON.stringify(payload));
-  } else {
-    alert('Данные для генерации .xlsx переданы боту:\n' + JSON.stringify(payload, null, 2));
-  }
-}
-
-renderMaterialsEditor();
-recalc();
+initApp();
 </script>
 </body>
 </html>
