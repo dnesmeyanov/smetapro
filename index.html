@@ -3,367 +3,367 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>СметаПро v4 — Калькулятор ремонта</title>
+<title>СметаПро v5 — Калькулятор ремонта</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root {
-    --bg: var(--tg-theme-bg-color, #f4f6f8);
-    --sec-bg: var(--tg-theme-secondary-bg-color, #ffffff);
-    --text: var(--tg-theme-text-color, #1a202c);
-    --hint: var(--tg-theme-hint-color, #64748b);
-    --btn: var(--tg-theme-button-color, #1f3a44);
-    --btn-text: var(--tg-theme-button-text-color, #ffffff);
-    --accent: #2e6f7e;
-    --border: rgba(148, 163, 184, 0.25);
-    --amber: #d97706;
-    --amber-bg: rgba(217, 119, 6, 0.12);
-    --green: #059669;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; padding: 0 0 84px 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.4;
-  }
-  .header {
-    position: sticky; top: 0; z-index: 20;
-    background: linear-gradient(135deg, #1f3a44 0%, #2e5260 100%);
-    color: #fff; padding: 14px 16px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
-  }
-  .header-top { display: flex; justify-content: space-between; align-items: center; }
-  .brand { font-weight: 700; font-size: 16px; letter-spacing: 0.2px; }
-  .badge { font-size: 11px; background: rgba(255,255,255,0.16); padding: 3px 8px; border-radius: 12px; }
-  .kpi-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; }
-  .kpi-main { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
-  .kpi-sub { font-size: 12px; opacity: 0.85; text-align: right; }
-  .container { padding: 12px; max-width: 640px; margin: 0 auto; }
-  .card {
-    background: var(--sec-bg); border-radius: 14px; padding: 14px;
-    margin-bottom: 12px; border: 1px solid var(--border);
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-  }
-  .card-title {
-    font-size: 12px; font-weight: 700; text-transform: uppercase;
-    color: var(--hint); letter-spacing: 0.5px; margin-bottom: 12px;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .room-pills {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px;
-  }
-  .room-btn {
-    padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--bg); color: var(--text); font-weight: 700; font-size: 12px;
-    text-align: center; cursor: pointer; transition: 0.15s;
-  }
-  .room-btn.active {
-    background: var(--btn); color: var(--btn-text); border-color: var(--btn);
-  }
-  .slider-group { margin-bottom: 14px; }
-  .slider-group:last-child { margin-bottom: 0; }
-  .slider-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .slider-lbl { font-weight: 600; font-size: 13px; }
-  .num-input {
-    width: 78px; text-align: right; font-weight: 700; font-size: 14px;
-    padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--bg); color: var(--text);
-  }
-  input[type=range] {
-    width: 100%; accent-color: var(--accent); height: 6px; border-radius: 4px; cursor: pointer;
-  }
-  .geom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .geom-box {
-    background: var(--bg); padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
-  }
-  .geom-val { font-size: 15px; font-weight: 700; color: var(--accent); }
-  .geom-lbl { font-size: 11px; color: var(--hint); margin-top: 2px; }
-  .row-between { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
-  .row-between:last-child { border-bottom: none; padding-bottom: 0; }
-  select {
-    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--bg); color: var(--text); font-weight: 600; font-size: 13px;
-  }
-  .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
-  .switch input { opacity: 0; width: 0; height: 0; }
-  .slider-sw {
-    position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
-    background-color: #cbd5e1; transition: .2s; border-radius: 24px;
-  }
-  .slider-sw:before {
-    position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
-    background-color: white; transition: .2s; border-radius: 50%;
-  }
-  input:checked + .slider-sw { background-color: var(--accent); }
-  input:checked + .slider-sw:before { transform: translateX(20px); }
-  .sec-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
-  .sec-item:last-child { border-bottom: none; }
-  .sec-top { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; }
-  .sec-sub { display: flex; justify-content: space-between; font-size: 11px; color: var(--hint); margin-top: 3px; }
-  .bar-bg { height: 6px; background: var(--bg); border-radius: 4px; overflow: hidden; margin-top: 6px; display: flex; }
-  .bar-w { background: #1f3a44; height: 100%; }
-  .bar-m { background: #6b909e; height: 100%; }
-  .paywall-card {
-    background: linear-gradient(135deg, rgba(31,58,68,0.06) 0%, rgba(46,111,126,0.12) 100%);
-    border: 1.5px solid var(--accent);
-  }
-  .blur-preview {
-    position: relative; overflow: hidden; border-radius: 10px;
-    background: var(--sec-bg); padding: 10px; margin: 10px 0; border: 1px solid var(--border);
-  }
-  .blur-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; filter: blur(3.5px); user-select: none; }
-  .blur-overlay {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    background: rgba(255,255,255,0.45); font-weight: 700; font-size: 12px; color: #1f3a44;
-  }
-  .btn-primary {
-    width: 100%; padding: 13px; border: none; border-radius: 12px;
-    background: var(--btn); color: var(--btn-text); font-weight: 700; font-size: 14px;
-    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-  }
-  .btn-outline {
-    width: 100%; padding: 11px; border-radius: 12px; margin-top: 8px;
-    background: transparent; color: var(--text); border: 1px solid var(--border);
-    font-weight: 600; font-size: 13px; cursor: pointer;
-  }
-  .tab-bar {
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-    background: var(--sec-bg); border-top: 1px solid var(--border);
-    display: flex; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
-  }
-  .tab-btn {
-    background: none; border: none; color: var(--hint); font-size: 11px; font-weight: 600;
-    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
-  }
-  .tab-btn.active { color: var(--accent); }
-  .view { display: none; }
-  .view.active { display: block; }
-  .work-row { padding: 9px 0; border-bottom: 1px solid var(--border); }
-  .work-name { font-weight: 600; font-size: 13px; }
-  .work-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--hint); margin-top: 3px; }
-  .mat-list { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--accent); font-size: 11px; color: var(--hint); }
-  .search-input {
-    width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--bg); color: var(--text); font-size: 13px; margin-bottom: 10px;
-  }
-  .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; }
-  .pill {
-    padding: 5px 10px; border-radius: 16px; border: 1px solid var(--border);
-    background: var(--bg); color: var(--text); font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer;
-  }
-  .pill.active { background: var(--btn); color: var(--btn-text); border-color: var(--btn); }
-  .unlocked-badge {
-    background: rgba(5, 150, 105, 0.14); color: var(--green);
-    padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
-  }
-  .status-banner {
-    background: var(--amber-bg); color: var(--amber); padding: 10px 12px;
-    border-radius: 10px; font-size: 12px; margin-bottom: 12px; display: none;
-  }
+ :root {
+ --bg: var(--tg-theme-bg-color, #f4f6f8);
+ --sec-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+ --text: var(--tg-theme-text-color, #1a202c);
+ --hint: var(--tg-theme-hint-color, #64748b);
+ --btn: var(--tg-theme-button-color, #1f3a44);
+ --btn-text: var(--tg-theme-button-text-color, #ffffff);
+ --accent: #2e6f7e;
+ --border: rgba(148, 163, 184, 0.25);
+ --amber: #d97706;
+ --amber-bg: rgba(217, 119, 6, 0.12);
+ --green: #059669;
+ }
+ * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+ body {
+ margin: 0; padding: 0 0 84px 0;
+ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+ background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.4;
+ }
+ .header {
+ position: sticky; top: 0; z-index: 20;
+ background: linear-gradient(135deg, #1f3a44 0%, #2e5260 100%);
+ color: #fff; padding: 14px 16px;
+ box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+ }
+ .header-top { display: flex; justify-content: space-between; align-items: center; }
+ .brand { font-weight: 700; font-size: 16px; letter-spacing: 0.2px; }
+ .badge { font-size: 11px; background: rgba(255,255,255,0.16); padding: 3px 8px; border-radius: 12px; }
+ .kpi-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; }
+ .kpi-main { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+ .kpi-sub { font-size: 12px; opacity: 0.85; text-align: right; }
+ .container { padding: 12px; max-width: 640px; margin: 0 auto; }
+ .card {
+ background: var(--sec-bg); border-radius: 14px; padding: 14px;
+ margin-bottom: 12px; border: 1px solid var(--border);
+ box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+ }
+ .card-title {
+ font-size: 12px; font-weight: 700; text-transform: uppercase;
+ color: var(--hint); letter-spacing: 0.5px; margin-bottom: 12px;
+ display: flex; justify-content: space-between; align-items: center;
+ }
+ .room-pills {
+ display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px;
+ }
+ .room-btn {
+ padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border);
+ background: var(--bg); color: var(--text); font-weight: 700; font-size: 12px;
+ text-align: center; cursor: pointer; transition: 0.15s;
+ }
+ .room-btn.active {
+ background: var(--btn); color: var(--btn-text); border-color: var(--btn);
+ }
+ .slider-group { margin-bottom: 14px; }
+ .slider-group:last-child { margin-bottom: 0; }
+ .slider-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+ .slider-lbl { font-weight: 600; font-size: 13px; }
+ .num-input {
+ width: 78px; text-align: right; font-weight: 700; font-size: 14px;
+ padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border);
+ background: var(--bg); color: var(--text);
+ }
+ input[type=range] {
+ width: 100%; accent-color: var(--accent); height: 6px; border-radius: 4px; cursor: pointer;
+ }
+ .geom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+ .geom-box {
+ background: var(--bg); padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
+ }
+ .geom-val { font-size: 15px; font-weight: 700; color: var(--accent); }
+ .geom-lbl { font-size: 11px; color: var(--hint); margin-top: 2px; }
+ .row-between { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+ .row-between:last-child { border-bottom: none; padding-bottom: 0; }
+ select {
+ padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+ background: var(--bg); color: var(--text); font-weight: 600; font-size: 13px;
+ }
+ .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+ .switch input { opacity: 0; width: 0; height: 0; }
+ .slider-sw {
+ position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+ background-color: #cbd5e1; transition: .2s; border-radius: 24px;
+ }
+ .slider-sw:before {
+ position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+ background-color: white; transition: .2s; border-radius: 50%;
+ }
+ input:checked + .slider-sw { background-color: var(--accent); }
+ input:checked + .slider-sw:before { transform: translateX(20px); }
+ .sec-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+ .sec-item:last-child { border-bottom: none; }
+ .sec-top { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; }
+ .sec-sub { display: flex; justify-content: space-between; font-size: 11px; color: var(--hint); margin-top: 3px; }
+ .bar-bg { height: 6px; background: var(--bg); border-radius: 4px; overflow: hidden; margin-top: 6px; display: flex; }
+ .bar-w { background: #1f3a44; height: 100%; }
+ .bar-m { background: #6b909e; height: 100%; }
+ .paywall-card {
+ background: linear-gradient(135deg, rgba(31,58,68,0.06) 0%, rgba(46,111,126,0.12) 100%);
+ border: 1.5px solid var(--accent);
+ }
+ .blur-preview {
+ position: relative; overflow: hidden; border-radius: 10px;
+ background: var(--sec-bg); padding: 10px; margin: 10px 0; border: 1px solid var(--border);
+ }
+ .blur-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; filter: blur(3.5px); user-select: none; }
+ .blur-overlay {
+ position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+ background: rgba(255,255,255,0.45); font-weight: 700; font-size: 12px; color: #1f3a44;
+ }
+ .btn-primary {
+ width: 100%; padding: 13px; border: none; border-radius: 12px;
+ background: var(--btn); color: var(--btn-text); font-weight: 700; font-size: 14px;
+ cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+ }
+ .btn-outline {
+ width: 100%; padding: 11px; border-radius: 12px; margin-top: 8px;
+ background: transparent; color: var(--text); border: 1px solid var(--border);
+ font-weight: 600; font-size: 13px; cursor: pointer;
+ }
+ .tab-bar {
+ position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+ background: var(--sec-bg); border-top: 1px solid var(--border);
+ display: flex; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+ }
+ .tab-btn {
+ background: none; border: none; color: var(--hint); font-size: 11px; font-weight: 600;
+ display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
+ }
+ .tab-btn.active { color: var(--accent); }
+ .view { display: none; }
+ .view.active { display: block; }
+ .work-row { padding: 9px 0; border-bottom: 1px solid var(--border); }
+ .work-name { font-weight: 600; font-size: 13px; }
+ .work-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--hint); margin-top: 3px; }
+ .mat-list { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--accent); font-size: 11px; color: var(--hint); }
+ .search-input {
+ width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+ background: var(--bg); color: var(--text); font-size: 13px; margin-bottom: 10px;
+ }
+ .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; }
+ .pill {
+ padding: 5px 10px; border-radius: 16px; border: 1px solid var(--border);
+ background: var(--bg); color: var(--text); font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer;
+ }
+ .pill.active { background: var(--btn); color: var(--btn-text); border-color: var(--btn); }
+ .unlocked-badge {
+ background: rgba(5, 150, 105, 0.14); color: var(--green);
+ padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
+ }
+ .status-banner {
+ background: var(--amber-bg); color: var(--amber); padding: 10px 12px;
+ border-radius: 10px; font-size: 12px; margin-bottom: 12px; display: none;
+ }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <div class="header-top">
-    <div class="brand">СметаПро • Калькулятор ремонта</div>
-    <div class="badge" id="hdrBadge">v4 • Загрузка...</div>
-  </div>
-  <div class="kpi-row">
-    <div>
-      <div style="font-size:11px; opacity:0.8;">Предварительный бюджет</div>
-      <div class="kpi-main" id="kpiTotal">0 ₽</div>
-    </div>
-    <div class="kpi-sub">
-      <div id="kpiPerM2" style="font-weight:700; font-size:14px;">0 ₽/м²</div>
-      <div id="kpiSplit">Работы: 0 • Мат.: 0</div>
-    </div>
-  </div>
+ <div class="header-top">
+ <div class="brand">СметаПро • Калькулятор ремонта</div>
+ <div class="badge" id="hdrBadge">v5 • Загрузка...</div>
+ </div>
+ <div class="kpi-row">
+ <div>
+ <div style="font-size:11px; opacity:0.8;">Предварительный бюджет</div>
+ <div class="kpi-main" id="kpiTotal">0 ₽</div>
+ </div>
+ <div class="kpi-sub">
+ <div id="kpiPerM2" style="font-weight:700; font-size:14px;">0 ₽/м²</div>
+ <div id="kpiSplit">Работы: 0 • Мат.: 0</div>
+ </div>
+ </div>
 </div>
 
 <div class="container">
-  <div id="statusBanner" class="status-banner"></div>
+ <div id="statusBanner" class="status-banner"></div>
 
-  <!-- VIEW 1: CALCULATOR -->
-  <div id="view-calc" class="view active">
-    <div class="card">
-      <div class="card-title">
-        <span>1. Тип и параметры квартиры</span>
-        <span id="roomCoefBadge" style="color:var(--accent);">K_стен = 1.00 • Дверей: 2</span>
-      </div>
-      <div class="room-pills" id="roomPills">
-        <button class="room-btn" data-rooms="0" data-label="Студия" data-k="0.73" data-doors="1" data-win="1" data-el="0.85">Студия</button>
-        <button class="room-btn active" data-rooms="1" data-label="1-комнатная" data-k="1.00" data-doors="2" data-win="2" data-el="1.00">1-комн</button>
-        <button class="room-btn" data-rooms="2" data-label="2-комнатная" data-k="1.12" data-doors="3" data-win="3" data-el="1.35">2-комн</button>
-        <button class="room-btn" data-rooms="3" data-label="3-комнатная" data-k="1.28" data-doors="4" data-win="4" data-el="1.75">3-комн</button>
-        <button class="room-btn" data-rooms="4" data-label="4-комнатная" data-k="1.38" data-doors="5" data-win="5" data-el="2.15">4-комн</button>
-      </div>
-      <div class="slider-group">
-        <div class="slider-hdr">
-          <span class="slider-lbl">Общая площадь квартиры, м²</span>
-          <input type="number" class="num-input" id="inArea" value="30" min="15" max="150" step="0.5">
-        </div>
-        <input type="range" id="slArea" value="30" min="15" max="150" step="0.5">
-      </div>
-      <div class="slider-group">
-        <div class="slider-hdr">
-          <span class="slider-lbl">Высота потолков (черновая), м</span>
-          <input type="number" class="num-input" id="inHeight" value="2.70" min="2.2" max="4.0" step="0.05">
-        </div>
-        <input type="range" id="slHeight" value="2.70" min="2.2" max="4.0" step="0.05">
-      </div>
-      <div class="slider-group">
-        <div class="slider-hdr">
-          <span class="slider-lbl">Площадь санузла, м²</span>
-          <input type="number" class="num-input" id="inBath" value="4.0" min="2.0" max="15.0" step="0.5">
-        </div>
-        <input type="range" id="slBath" value="4.0" min="2.0" max="15.0" step="0.5">
-      </div>
-    </div>
+ <!-- VIEW 1: CALCULATOR -->
+ <div id="view-calc" class="view active">
+ <div class="card">
+ <div class="card-title">
+ <span>1. Тип и параметры квартиры</span>
+ <span id="roomCoefBadge" style="color:var(--accent);">K_стен = 1.00 • Дверей: 2</span>
+ </div>
+ <div class="room-pills" id="roomPills">
+ <button class="room-btn" data-rooms="0" data-label="Студия" data-k="0.73" data-doors="1" data-win="1" data-el="0.85">Студия</button>
+ <button class="room-btn active" data-rooms="1" data-label="1-комнатная" data-k="1.00" data-doors="2" data-win="2" data-el="1.00">1-комн</button>
+ <button class="room-btn" data-rooms="2" data-label="2-комнатная" data-k="1.12" data-doors="3" data-win="3" data-el="1.35">2-комн</button>
+ <button class="room-btn" data-rooms="3" data-label="3-комнатная" data-k="1.28" data-doors="4" data-win="4" data-el="1.75">3-комн</button>
+ <button class="room-btn" data-rooms="4" data-label="4-комнатная" data-k="1.38" data-doors="5" data-win="5" data-el="2.15">4-комн</button>
+ </div>
+ <div class="slider-group">
+ <div class="slider-hdr">
+ <span class="slider-lbl">Общая площадь квартиры, м²</span>
+ <input type="number" class="num-input" id="inArea" value="30" min="15" max="150" step="0.5">
+ </div>
+ <input type="range" id="slArea" value="30" min="15" max="150" step="0.5">
+ </div>
+ <div class="slider-group">
+ <div class="slider-hdr">
+ <span class="slider-lbl">Высота потолков (черновая), м</span>
+ <input type="number" class="num-input" id="inHeight" value="2.70" min="2.2" max="4.0" step="0.05">
+ </div>
+ <input type="range" id="slHeight" value="2.70" min="2.2" max="4.0" step="0.05">
+ </div>
+ <div class="slider-group">
+ <div class="slider-hdr">
+ <span class="slider-lbl">Площадь санузла, м²</span>
+ <input type="number" class="num-input" id="inBath" value="4.0" min="2.0" max="15.0" step="0.5">
+ </div>
+ <input type="range" id="slBath" value="4.0" min="2.0" max="15.0" step="0.5">
+ </div>
+ </div>
 
-    <div class="card">
-      <div class="card-title">2. Геометрия и узлы (по комнатности)</div>
-      <div class="geom-grid">
-        <div class="geom-box"><div class="geom-val" id="gFloorDry">26.0 м²</div><div class="geom-lbl">Полы без с/у (ламинат)</div></div>
-        <div class="geom-box"><div class="geom-val" id="gWallDry">105.0 м²</div><div class="geom-lbl">Стены под покраску/обои</div></div>
-        <div class="geom-box"><div class="geom-val" id="gDoorsWin">2 шт. / 2 шт.</div><div class="geom-lbl">Межкомн. двери / Окна</div></div>
-        <div class="geom-box"><div class="geom-val" id="gTile">24.0 м²</div><div class="geom-lbl">Плитка и ГИ в санузле</div></div>
-      </div>
-    </div>
+ <div class="card">
+ <div class="card-title">2. Геометрия и узлы (по комнатности)</div>
+ <div class="geom-grid">
+ <div class="geom-box"><div class="geom-val" id="gFloorDry">26.0 м²</div><div class="geom-lbl">Полы без с/у (ламинат)</div></div>
+ <div class="geom-box"><div class="geom-val" id="gWallDry">105.0 м²</div><div class="geom-lbl">Стены под покраску/обои</div></div>
+ <div class="geom-box"><div class="geom-val" id="gDoorsWin">2 шт. / 2 шт.</div><div class="geom-lbl">Межкомн. двери / Окна</div></div>
+ <div class="geom-box"><div class="geom-val" id="gTile">24.0 м²</div><div class="geom-lbl">Плитка и ГИ в санузле</div></div>
+ </div>
+ </div>
 
-    <div class="card">
-      <div class="card-title">3. Регион, индексация и опции</div>
-      <div class="row-between">
-        <span>Регион (расценки работ)</span>
-        <select id="inRegion">
-          <option value="1.00" selected>Москва и МО (×1.00)</option>
-          <option value="0.90">Санкт-Петербург (×0.90)</option>
-          <option value="0.75">Миллионники РФ (×0.75)</option>
-          <option value="0.65">Регионы РФ (×0.65)</option>
-        </select>
-      </div>
-      <div class="row-between">
-        <span>Индекс цен (работы / материалы)</span>
-        <div style="display:flex; gap:6px;">
-          <input type="number" class="num-input" style="width:62px;" id="inIdxW" value="1.00" step="0.02">
-          <input type="number" class="num-input" style="width:62px;" id="inIdxM" value="1.00" step="0.02">
-        </div>
-      </div>
-      <div class="row-between">
-        <span>Демонтаж (вторичное жилье)</span>
-        <label class="switch"><input type="checkbox" id="optDem" checked><span class="slider-sw"></span></label>
-      </div>
-      <div class="row-between">
-        <span>Чистовая сантехника и свет</span>
-        <label class="switch"><input type="checkbox" id="optElsan" checked><span class="slider-sw"></span></label>
-      </div>
-      <div class="row-between">
-        <span>Мебель и бытовая техника</span>
-        <label class="switch"><input type="checkbox" id="optFurn" checked><span class="slider-sw"></span></label>
-      </div>
-    </div>
+ <div class="card">
+ <div class="card-title">3. Регион, индексация и опции</div>
+ <div class="row-between">
+ <span>Регион (расценки работ)</span>
+ <select id="inRegion">
+ <option value="1.00" selected>Москва и МО (×1.00)</option>
+ <option value="0.90">Санкт-Петербург (×0.90)</option>
+ <option value="0.75">Миллионники РФ (×0.75)</option>
+ <option value="0.65">Регионы РФ (×0.65)</option>
+ </select>
+ </div>
+ <div class="row-between">
+ <span>Индекс цен (работы / материалы)</span>
+ <div style="display:flex; gap:6px;">
+ <input type="number" class="num-input" style="width:62px;" id="inIdxW" value="1.00" step="0.02">
+ <input type="number" class="num-input" style="width:62px;" id="inIdxM" value="1.00" step="0.02">
+ </div>
+ </div>
+ <div class="row-between">
+ <span>Демонтаж (вторичное жилье)</span>
+ <label class="switch"><input type="checkbox" id="optDem" checked><span class="slider-sw"></span></label>
+ </div>
+ <div class="row-between">
+ <span>Чистовая сантехника и свет</span>
+ <label class="switch"><input type="checkbox" id="optElsan" checked><span class="slider-sw"></span></label>
+ </div>
+ <div class="row-between">
+ <span>Мебель и бытовая техника</span>
+ <label class="switch"><input type="checkbox" id="optFurn" checked><span class="slider-sw"></span></label>
+ </div>
+ </div>
 
-    <div class="card">
-      <div class="card-title">4. Сводка по разделам сметы</div>
-      <div id="sectionsSummary"></div>
-    </div>
+ <div class="card">
+ <div class="card-title">4. Сводка по разделам сметы</div>
+ <div id="sectionsSummary"></div>
+ </div>
 
-    <div class="card paywall-card" id="paywallBox">
-      <div class="card-title">
-        <span>Полная смета в Excel (.xlsx)</span>
-        <span id="accessBadge" class="badge" style="background:var(--amber-bg); color:var(--amber);">Freemium</span>
-      </div>
-      <div style="font-size:12px; color:var(--hint);">
-        Детальная ведомость по всем 85 видам работ и 74 материалам (включая дверные блоки) с нормами расхода и формулами пересчета.
-      </div>
-      <div class="blur-preview" id="blurPreview">
-        <div class="blur-row"><span>24. Устройство стяжки по маякам (30 м²)</span><span>72 744 ₽</span></div>
-        <div class="blur-row"><span>31. Штукатурка стен гипсовая (105 м²)</span><span>194 932 ₽</span></div>
-        <div class="blur-row"><span>57. Монтаж межкомнатных дверей + блоки</span><span>48 000 ₽</span></div>
-        <div class="blur-overlay">🔒 Детализация 85 позиций доступна после оплаты</div>
-      </div>
-      <button class="btn-primary" id="btnBuyClient" onclick="requestPayment('client')">
-        Получить смету в Excel — 390 ₽
-      </button>
-      <button class="btn-outline" id="btnBuyPro" onclick="requestPayment('pro')">
-        Тариф «Прораб» (открытый шаблон + правка цен) — 1 490 ₽
-      </button>
-    </div>
-  </div>
+ <div class="card paywall-card" id="paywallBox">
+ <div class="card-title">
+ <span>Полная смета в Excel (.xlsx)</span>
+ <span id="accessBadge" class="badge" style="background:var(--amber-bg); color:var(--amber);">Freemium</span>
+ </div>
+ <div style="font-size:12px; color:var(--hint);">
+ Детальная ведомость по всем 85 видам работ и 74 материалам (включая дверные блоки) с нормами расхода и формулами пересчета.
+ </div>
+ <div class="blur-preview" id="blurPreview">
+ <div class="blur-row"><span>24. Устройство стяжки по маякам (30 м²)</span><span>72 744 ₽</span></div>
+ <div class="blur-row"><span>31. Штукатурка стен гипсовая (105 м²)</span><span>194 932 ₽</span></div>
+ <div class="blur-row"><span>57. Монтаж межкомнатных дверей + блоки</span><span>48 000 ₽</span></div>
+ <div class="blur-overlay">🔒 Детализация 85 позиций доступна после оплаты</div>
+ </div>
+ <button class="btn-primary" id="btnBuyClient" onclick="requestPayment('client')">
+ Получить смету в Excel — 390 ₽
+ </button>
+ <button class="btn-outline" id="btnBuyPro" onclick="requestPayment('pro')">
+ Тариф «Прораб» (открытый шаблон + правка цен) — 1 490 ₽
+ </button>
+ </div>
+ </div>
 
-  <!-- VIEW 2: FULL ESTIMATE (85 ITEMS) -->
-  <div id="view-est" class="view">
-    <div class="card">
-      <div class="card-title">
-        <span>Ведомость работ и материалов</span>
-        <span id="estLockTag" class="badge" style="background:var(--amber-bg); color:var(--amber);">Демо-просмотр</span>
-      </div>
-      <input type="text" class="search-input" id="searchInput" placeholder="Поиск по работам или материалам...">
-      <div class="pill-row" id="secPills">
-        <button class="pill active" data-sec="all">Все (85)</button>
-        <button class="pill" data-sec="dem">Демонтаж</button>
-        <button class="pill" data-sec="rough">Черновая</button>
-        <button class="pill" data-sec="eng">Инженерка</button>
-        <button class="pill" data-sec="fin">Чистовая</button>
-        <button class="pill" data-sec="elsan">Сантехника/свет</button>
-        <button class="pill" data-sec="furn">Мебель</button>
-      </div>
-      <div id="estimateList"></div>
-    </div>
-  </div>
+ <!-- VIEW 2: FULL ESTIMATE (85 ITEMS) -->
+ <div id="view-est" class="view">
+ <div class="card">
+ <div class="card-title">
+ <span>Ведомость работ и материалов</span>
+ <span id="estLockTag" class="badge" style="background:var(--amber-bg); color:var(--amber);">Демо-просмотр</span>
+ </div>
+ <input type="text" class="search-input" id="searchInput" placeholder="Поиск по работам или материалам...">
+ <div class="pill-row" id="secPills">
+ <button class="pill active" data-sec="all">Все (85)</button>
+ <button class="pill" data-sec="dem">Демонтаж</button>
+ <button class="pill" data-sec="rough">Черновая</button>
+ <button class="pill" data-sec="eng">Инженерка</button>
+ <button class="pill" data-sec="fin">Чистовая</button>
+ <button class="pill" data-sec="elsan">Сантехника/свет</button>
+ <button class="pill" data-sec="furn">Мебель</button>
+ </div>
+ <div id="estimateList"></div>
+ </div>
+ </div>
 
-  <!-- VIEW 3: MATERIAL PRICES -->
-  <div id="view-mats" class="view">
-    <div class="card">
-      <div class="card-title">
-        <span>Цены магазинов (Лемана ПРО / Петрович)</span>
-        <span class="badge">Автопересчет</span>
-      </div>
-      <div style="font-size:12px; color:var(--hint); margin-bottom:10px;">
-        Измените цену ключевого материала — смета пересчитается автоматически.
-      </div>
-      <div id="materialsEditor"></div>
-    </div>
-  </div>
+ <!-- VIEW 3: MATERIAL PRICES -->
+ <div id="view-mats" class="view">
+ <div class="card">
+ <div class="card-title">
+ <span>Цены магазинов (Лемана ПРО / Петрович)</span>
+ <span class="badge">Автопересчет</span>
+ </div>
+ <div style="font-size:12px; color:var(--hint); margin-bottom:10px;">
+ Измените цену ключевого материала — смета пересчитается автоматически.
+ </div>
+ <div id="materialsEditor"></div>
+ </div>
+ </div>
 </div>
 
 <div class="tab-bar">
-  <button class="tab-btn active" onclick="switchTab('calc', this)">📊 Калькулятор</button>
-  <button class="tab-btn" onclick="switchTab('est', this)">📋 Смета (85)</button>
-  <button class="tab-btn" onclick="switchTab('mats', this)">🏷️ Цены</button>
+ <button class="tab-btn active" onclick="switchTab('calc', this)">📊 Калькулятор</button>
+ <button class="tab-btn" onclick="switchTab('est', this)">📋 Смета (85)</button>
+ <button class="tab-btn" onclick="switchTab('mats', this)">🏷️ Цены</button>
 </div>
 
 <script>
 const SEC_MAP = {
-  'Демонтаж': 'dem',
-  'Черновая отделка': 'rough',
-  'Инженерные системы': 'eng',
-  'Чистовая отделка': 'fin',
-  'Электрика/сантехника': 'elsan',
-  'Мебель и бытовая техника': 'furn'
+ 'Демонтаж': 'dem',
+ 'Черновая отделка': 'rough',
+ 'Инженерные системы': 'eng',
+ 'Чистовая отделка': 'fin',
+ 'Электрика/сантехника': 'elsan',
+ 'Мебель и бытовая техника': 'furn'
 };
 
 const DRV_MAP = {
-  'Общая площадь (S_общ)': 'S_total',
-  'Площадь полов без с/у (S_пол)': 'S_dry',
-  'Периметр сухих комнат (P_сух)': 'P_dry',
-  'Стены комнат/кухни (S_стен_сух)': 'W_dry',
-  'Стены санузла (S_стен_су)': 'W_bath',
-  'Плитка и ГИ санузла (S_плитка)': 'S_tile',
-  'Все стены квартиры (S_стен_общ)': 'W_all',
-  'По комнатности (двери: 1/2/3/4/5)': 'R_doors',
-  'По комнатности (окна/радиаторы: 1/2/3/4/5)': 'R_win',
-  'По комнатности (электрика/свет)': 'R_el',
-  'Масштаб от площади (S_общ / 30)': 'L_scale',
-  'Фиксированный узел (константа)': 'Fixed'
+ 'Общая площадь (S_общ)': 'S_total',
+ 'Площадь полов без с/у (S_пол)': 'S_dry',
+ 'Периметр сухих комнат (P_сух)': 'P_dry',
+ 'Стены комнат/кухни (S_стен_сух)': 'W_dry',
+ 'Стены санузла (S_стен_су)': 'W_bath',
+ 'Плитка и ГИ санузла (S_плитка)': 'S_tile',
+ 'Все стены квартиры (S_стен_общ)': 'W_all',
+ 'По комнатности (двери: 1/2/3/4/5)': 'R_doors',
+ 'По комнатности (окна/радиаторы: 1/2/3/4/5)': 'R_win',
+ 'По комнатности (электрика/свет)': 'R_el',
+ 'Масштаб от площади (S_общ / 30)': 'L_scale',
+ 'Фиксированный узел (константа)': 'Fixed'
 };
 
 const SEC_NAMES = {
-  dem: '1. Демонтаж и вывоз мусора',
-  rough: '2. Черновая отделка',
-  eng: '3. Инженерные системы',
-  fin: '4. Чистовая отделка',
-  elsan: '5. Чистовая сантехника и свет',
-  furn: '6. Мебель и бытовая техника'
+ dem: '1. Демонтаж и вывоз мусора',
+ rough: '2. Черновая отделка',
+ eng: '3. Инженерные системы',
+ fin: '4. Чистовая отделка',
+ elsan: '5. Чистовая сантехника и свет',
+ furn: '6. Мебель и бытовая техника'
 };
 
 let RAW_DATA = [];
@@ -381,303 +381,303 @@ let kElec = 1.00;
 
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) {
-  tg.ready();
-  tg.expand();
-  tg.MainButton.setText('Получить смету в Excel — 390 ₽');
-  tg.MainButton.show();
-  tg.MainButton.onClick(() => {
-    if (!isUnlocked) {
-      requestPayment('client');
-    } else {
-      exportCSV();
-    }
-  });
+ tg.ready();
+ tg.expand();
+ tg.MainButton.setText('Получить смету в Excel — 390 ₽');
+ tg.MainButton.show();
+ tg.MainButton.onClick(() => {
+ if (!isUnlocked) {
+ requestPayment('client');
+ } else {
+ exportCSV();
+ }
+ });
 }
 
 function haptic(type='light') {
-  if (tg && tg.HapticFeedback) {
-    tg.HapticFeedback.impactOccurred(type);
-  }
+ if (tg && tg.HapticFeedback) {
+ tg.HapticFeedback.impactOccurred(type);
+ }
 }
 
 function fmtRub(val) {
-  return Math.round(val).toLocaleString('ru-RU') + ' ₽';
+ return Math.round(val).toLocaleString('ru-RU') + ' ₽';
 }
 
 document.querySelectorAll('.room-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.room-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    selectedRooms = parseInt(btn.dataset.rooms, 10);
-    roomTypeLabel = btn.dataset.label;
-    kRoomWall = parseFloat(btn.dataset.k);
-    nDoors = parseInt(btn.dataset.doors, 10);
-    nWindows = parseInt(btn.dataset.win, 10);
-    kElec = parseFloat(btn.dataset.el);
-    document.getElementById('roomCoefBadge').textContent = `K_стен = ${kRoomWall.toFixed(2)} • Дверей: ${nDoors}`;
-    haptic('medium');
-    recalc();
-  });
+ btn.addEventListener('click', () => {
+ document.querySelectorAll('.room-btn').forEach(b => b.classList.remove('active'));
+ btn.classList.add('active');
+ selectedRooms = parseInt(btn.dataset.rooms, 10);
+ roomTypeLabel = btn.dataset.label;
+ kRoomWall = parseFloat(btn.dataset.k);
+ nDoors = parseInt(btn.dataset.doors, 10);
+ nWindows = parseInt(btn.dataset.win, 10);
+ kElec = parseFloat(btn.dataset.el);
+ document.getElementById('roomCoefBadge').textContent = `K_стен = ${kRoomWall.toFixed(2)} • Дверей: ${nDoors}`;
+ haptic('medium');
+ recalc();
+ });
 });
 
 async function initApp() {
-  try {
-    const resp = await fetch('estimate_data_v4.json?v=' + Date.now());
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const jsonItems = await resp.json();
+ try {
+ const resp = await fetch('estimate_data_v4.json?v=' + Date.now());
+ if (!resp.ok) throw new Error('HTTP ' + resp.status);
+ const jsonItems = await resp.json();
 
-    RAW_DATA = jsonItems.map(it => {
-      const secCode = SEC_MAP[it.sec] || 'fin';
-      const drvCode = DRV_MAP[it.drv] || 'Fixed';
-      const mats = (it.materials || []).map(m => [m.name, m.unit, Number(m.ratio), Number(m.price)]);
-      return [String(it.no), secCode, it.name, it.unit, Number(it.orig_vol), Number(it.price), drvCode, mats];
-    });
+ RAW_DATA = jsonItems.map(it => {
+ const secCode = SEC_MAP[it.sec] || 'fin';
+ const drvCode = DRV_MAP[it.drv] || 'Fixed';
+ const mats = (it.materials || []).map(m => [m.name, m.unit, Number(m.ratio), Number(m.price)]);
+ return [String(it.no), secCode, it.name, it.unit, Number(it.orig_vol), Number(it.price), drvCode, mats];
+ });
 
-    RAW_DATA.forEach(item => {
-      item[7].forEach(m => {
-        const key = m[0] + '|' + m[1];
-        if (!matCatalog[key]) {
-          matCatalog[key] = { name: m[0], unit: m[1], basePrice: m[3], curPrice: m[3] };
-        }
-      });
-    });
+ RAW_DATA.forEach(item => {
+ item[7].forEach(m => {
+ const key = m[0] + '|' + m[1];
+ if (!matCatalog[key]) {
+ matCatalog[key] = { name: m[0], unit: m[1], basePrice: m[3], curPrice: m[3] };
+ }
+ });
+ });
 
-    document.getElementById('hdrBadge').textContent = `v4 • ${RAW_DATA.length} поз.`;
-    renderMaterialsEditor();
-    recalc();
-  } catch (err) {
-    const banner = document.getElementById('statusBanner');
-    banner.style.display = 'block';
-    banner.textContent = 'Не удалось загрузить estimate_data_v4.json. Убедитесь, что файл загружен в ту же папку на хостинге, что и index.html.';
-    document.getElementById('hdrBadge').textContent = 'Ошибка базы';
-  }
+ document.getElementById('hdrBadge').textContent = `v5 • ${RAW_DATA.length} поз.`;
+ renderMaterialsEditor();
+ recalc();
+ } catch (err) {
+ const banner = document.getElementById('statusBanner');
+ banner.style.display = 'block';
+ banner.textContent = 'Не удалось загрузить estimate_data_v4.json. Убедитесь, что файл загружен в ту же папку на хостинге, что и index.html.';
+ document.getElementById('hdrBadge').textContent = 'Ошибка базы';
+ }
 }
 
 function syncPair(slId, inId) {
-  const sl = document.getElementById(slId);
-  const inp = document.getElementById(inId);
-  sl.addEventListener('input', () => { inp.value = sl.value; haptic('light'); recalc(); });
-  inp.addEventListener('input', () => { sl.value = inp.value; recalc(); });
+ const sl = document.getElementById(slId);
+ const inp = document.getElementById(inId);
+ sl.addEventListener('input', () => { inp.value = sl.value; haptic('light'); recalc(); });
+ inp.addEventListener('input', () => { sl.value = inp.value; recalc(); });
 }
 syncPair('slArea', 'inArea');
 syncPair('slHeight', 'inHeight');
 syncPair('slBath', 'inBath');
 
 ['inRegion', 'inIdxW', 'inIdxM', 'optDem', 'optElsan', 'optFurn'].forEach(id => {
-  document.getElementById(id).addEventListener('change', () => { haptic('medium'); recalc(); });
+ document.getElementById(id).addEventListener('change', () => { haptic('medium'); recalc(); });
 });
 
 document.getElementById('searchInput').addEventListener('input', recalc);
 document.querySelectorAll('.pill').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentFilter = btn.dataset.sec;
-    haptic('light');
-    recalc();
-  });
+ btn.addEventListener('click', () => {
+ document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+ btn.classList.add('active');
+ currentFilter = btn.dataset.sec;
+ haptic('light');
+ recalc();
+ });
 });
 
 function switchTab(tab, el) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('view-' + tab).classList.add('active');
-  el.classList.add('active');
-  haptic('light');
+ document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+ document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+ document.getElementById('view-' + tab).classList.add('active');
+ el.classList.add('active');
+ haptic('light');
 }
 
 function computeModel() {
-  const S_total = Math.max(10, parseFloat(document.getElementById('inArea').value) || 30);
-  const H_ceil = Math.max(2.0, parseFloat(document.getElementById('inHeight').value) || 2.7);
-  const S_bath = Math.min(S_total - 4, Math.max(1.5, parseFloat(document.getElementById('inBath').value) || 4));
-  const K_reg = parseFloat(document.getElementById('inRegion').value) || 1.0;
-  const idxW = parseFloat(document.getElementById('inIdxW').value) || 1.0;
-  const idxM = parseFloat(document.getElementById('inIdxM').value) || 1.0;
+ const S_total = Math.max(10, parseFloat(document.getElementById('inArea').value) || 30);
+ const H_ceil = Math.max(2.0, parseFloat(document.getElementById('inHeight').value) || 2.7);
+ const S_bath = Math.min(S_total - 4, Math.max(1.5, parseFloat(document.getElementById('inBath').value) || 4));
+ const K_reg = parseFloat(document.getElementById('inRegion').value) || 1.0;
+ const idxW = parseFloat(document.getElementById('inIdxW').value) || 1.0;
+ const idxM = parseFloat(document.getElementById('inIdxM').value) || 1.0;
 
-  const useDem = document.getElementById('optDem').checked;
-  const useElsan = document.getElementById('optElsan').checked;
-  const useFurn = document.getElementById('optFurn').checked;
+ const useDem = document.getElementById('optDem').checked;
+ const useElsan = document.getElementById('optElsan').checked;
+ const useFurn = document.getElementById('optFurn').checked;
 
-  const S_dry = Math.max(0, S_total - S_bath);
-  const P_dry = 42 * kRoomWall * Math.sqrt(S_dry / 26);
-  const W_dry = P_dry * (H_ceil - 0.20);
-  const bathSplitFactor = selectedRooms >= 2 ? 1.25 : 1.0;
-  const P_bath = 4 * Math.sqrt(S_bath) * bathSplitFactor;
-  const W_bath = P_bath * (H_ceil - 0.20);
-  const S_tile = W_bath + S_bath;
-  const W_all = W_dry + W_bath;
+ const S_dry = Math.max(0, S_total - S_bath);
+ const P_dry = 42 * kRoomWall * Math.sqrt(S_dry / 26);
+ const W_dry = P_dry * (H_ceil - 0.20);
+ const bathSplitFactor = selectedRooms >= 2 ? 1.25 : 1.0;
+ const P_bath = 4 * Math.sqrt(S_bath) * bathSplitFactor;
+ const W_bath = P_bath * (H_ceil - 0.20);
+ const S_tile = W_bath + S_bath;
+ const W_all = W_dry + W_bath;
 
-  const secTotals = {
-    dem: { w: 0, m: 0 },
-    rough: { w: 0, m: 0 },
-    eng: { w: 0, m: 0 },
-    fin: { w: 0, m: 0 },
-    elsan: { w: 0, m: 0 },
-    furn: { w: 0, m: 0 }
-  };
+ const secTotals = {
+ dem: { w: 0, m: 0 },
+ rough: { w: 0, m: 0 },
+ eng: { w: 0, m: 0 },
+ fin: { w: 0, m: 0 },
+ elsan: { w: 0, m: 0 },
+ furn: { w: 0, m: 0 }
+ };
 
-  const computedItems = RAW_DATA.map(row => {
-    const [no, sec, name, unit, origVol, basePrice, drv, mats] = row;
-    let enabled = true;
-    if (sec === 'dem' && !useDem) enabled = false;
-    if (sec === 'elsan' && !useElsan) enabled = false;
-    if (sec === 'furn' && !useFurn) enabled = false;
+ const computedItems = RAW_DATA.map(row => {
+ const [no, sec, name, unit, origVol, basePrice, drv, mats] = row;
+ let enabled = true;
+ if (sec === 'dem' && !useDem) enabled = false;
+ if (sec === 'elsan' && !useElsan) enabled = false;
+ if (sec === 'furn' && !useFurn) enabled = false;
 
-    let vol = 0;
-    if (enabled && origVol > 0) {
-      if (drv === 'S_total') vol = S_total * (origVol / 30);
-      else if (drv === 'S_dry') vol = S_dry * (origVol / 26);
-      else if (drv === 'P_dry') vol = P_dry * (origVol / 42);
-      else if (drv === 'W_dry') vol = W_dry * (origVol / 105);
-      else if (drv === 'W_bath') vol = W_bath * (origVol / 20);
-      else if (drv === 'S_tile') vol = S_tile * (origVol / 24);
-      else if (drv === 'W_all') vol = W_all * (origVol / 125);
-      else if (drv === 'R_doors') vol = Math.round(nDoors * (origVol / 2));
-      else if (drv === 'R_win') vol = nWindows * (origVol / 2);
-      else if (drv === 'R_el') vol = Math.round(kElec * origVol);
-      else if (drv === 'L_scale') vol = origVol * (S_total / 30);
-      else vol = origVol;
-    }
-    vol = Math.round(vol * 100) / 100;
+ let vol = 0;
+ if (enabled && origVol > 0) {
+ if (drv === 'S_total') vol = S_total * (origVol / 30);
+ else if (drv === 'S_dry') vol = S_dry * (origVol / 26);
+ else if (drv === 'P_dry') vol = P_dry * (origVol / 42);
+ else if (drv === 'W_dry') vol = W_dry * (origVol / 105);
+ else if (drv === 'W_bath') vol = W_bath * (origVol / 20);
+ else if (drv === 'S_tile') vol = S_tile * (origVol / 24);
+ else if (drv === 'W_all') vol = W_all * (origVol / 125);
+ else if (drv === 'R_doors') vol = Math.round(nDoors * (origVol / 2));
+ else if (drv === 'R_win') vol = nWindows * (origVol / 2);
+ else if (drv === 'R_el') vol = Math.round(kElec * origVol);
+ else if (drv === 'L_scale') vol = origVol * (S_total / 30);
+ else vol = origVol;
+ }
+ vol = Math.round(vol * 100) / 100;
 
-    const unitPrice = sec === 'furn' ? basePrice * idxM : basePrice * K_reg * idxW;
-    const wCost = sec === 'furn' ? 0 : vol * unitPrice;
-    let mCost = sec === 'furn' ? vol * unitPrice : 0;
+ const unitPrice = sec === 'furn' ? basePrice * idxM : basePrice * K_reg * idxW;
+ const wCost = sec === 'furn' ? 0 : vol * unitPrice;
+ let mCost = sec === 'furn' ? vol * unitPrice : 0;
 
-    const compMats = mats.map(m => {
-      const key = m[0] + '|' + m[1];
-      const cat = matCatalog[key];
-      const mPrice = cat.curPrice === cat.basePrice ? cat.curPrice * idxM : cat.curPrice;
-      const mVol = Math.round(vol * m[2] * 100) / 100;
-      const cost = mVol * mPrice;
-      mCost += cost;
-      return { name: m[0], unit: m[1], vol: mVol, price: mPrice, cost };
-    });
+ const compMats = mats.map(m => {
+ const key = m[0] + '|' + m[1];
+ const cat = matCatalog[key];
+ const mPrice = cat.curPrice === cat.basePrice ? cat.curPrice * idxM : cat.curPrice;
+ const mVol = Math.round(vol * m[2] * 100) / 100;
+ const cost = mVol * mPrice;
+ mCost += cost;
+ return { name: m[0], unit: m[1], vol: mVol, price: mPrice, cost };
+ });
 
-    secTotals[sec].w += wCost;
-    secTotals[sec].m += mCost;
+ secTotals[sec].w += wCost;
+ secTotals[sec].m += mCost;
 
-    return { no, sec, name, unit, vol, unitPrice, wCost, mCost, total: wCost + mCost, mats: compMats };
-  });
+ return { no, sec, name, unit, vol, unitPrice, wCost, mCost, total: wCost + mCost, mats: compMats };
+ });
 
-  const repairW = secTotals.dem.w + secTotals.rough.w + secTotals.eng.w + secTotals.fin.w + secTotals.elsan.w;
-  const repairM = secTotals.dem.m + secTotals.rough.m + secTotals.eng.m + secTotals.fin.m + secTotals.elsan.m;
-  const delivMat = repairM * 0.10;
-  const furnTotal = secTotals.furn.m;
-  const delivFurn = furnTotal * 0.15;
-  const subTotal = repairW + repairM + delivMat + furnTotal + delivFurn;
-  const reserve = subTotal * 0.05;
-  const grandTotal = subTotal + reserve;
+ const repairW = secTotals.dem.w + secTotals.rough.w + secTotals.eng.w + secTotals.fin.w + secTotals.elsan.w;
+ const repairM = secTotals.dem.m + secTotals.rough.m + secTotals.eng.m + secTotals.fin.m + secTotals.elsan.m;
+ const delivMat = repairM * 0.10;
+ const furnTotal = secTotals.furn.m;
+ const delivFurn = furnTotal * 0.15;
+ const subTotal = repairW + repairM + delivMat + furnTotal + delivFurn;
+ const reserve = subTotal * 0.05;
+ const grandTotal = subTotal + reserve;
 
-  return {
-    rooms: selectedRooms, roomType: roomTypeLabel, kRoomWall, nDoors, nWindows, kElec,
-    S_total, H_ceil, S_bath, S_dry, P_dry, W_dry, S_tile, K_reg, idxW, idxM, useDem, useElsan, useFurn,
-    secTotals, repairW, repairM, delivMat, furnTotal, delivFurn, reserve, grandTotal,
-    items: computedItems
-  };
+ return {
+ rooms: selectedRooms, roomType: roomTypeLabel, kRoomWall, nDoors, nWindows, kElec,
+ S_total, H_ceil, S_bath, S_dry, P_dry, W_dry, S_tile, K_reg, idxW, idxM, useDem, useElsan, useFurn,
+ secTotals, repairW, repairM, delivMat, furnTotal, delivFurn, reserve, grandTotal,
+ items: computedItems
+ };
 }
 
 function recalc() {
-  if (!RAW_DATA.length) return;
-  const m = computeModel();
-  document.getElementById('kpiTotal').textContent = fmtRub(m.grandTotal);
-  document.getElementById('kpiPerM2').textContent = fmtRub(m.grandTotal / m.S_total) + '/м²';
-  document.getElementById('kpiSplit').textContent = `Работы: ${fmtRub(m.repairW)} • Мат.: ${fmtRub(m.repairM + m.delivMat)}`;
+ if (!RAW_DATA.length) return;
+ const m = computeModel();
+ document.getElementById('kpiTotal').textContent = fmtRub(m.grandTotal);
+ document.getElementById('kpiPerM2').textContent = fmtRub(m.grandTotal / m.S_total) + '/м²';
+ document.getElementById('kpiSplit').textContent = `Работы: ${fmtRub(m.repairW)} • Мат.: ${fmtRub(m.repairM + m.delivMat)}`;
 
-  document.getElementById('gFloorDry').textContent = m.S_dry.toFixed(1) + ' м²';
-  document.getElementById('gWallDry').textContent = m.W_dry.toFixed(1) + ' м²';
-  document.getElementById('gDoorsWin').textContent = `${m.nDoors} шт. / ${m.nWindows} шт.`;
-  document.getElementById('gTile').textContent = m.S_tile.toFixed(1) + ' м²';
+ document.getElementById('gFloorDry').textContent = m.S_dry.toFixed(1) + ' м²';
+ document.getElementById('gWallDry').textContent = m.W_dry.toFixed(1) + ' м²';
+ document.getElementById('gDoorsWin').textContent = `${m.nDoors} шт. / ${m.nWindows} шт.`;
+ document.getElementById('gTile').textContent = m.S_tile.toFixed(1) + ' м²';
 
-  const sumEl = document.getElementById('sectionsSummary');
-  let html = '';
-  Object.keys(SEC_NAMES).forEach(sec => {
-    const w = m.secTotals[sec].w;
-    const mat = m.secTotals[sec].m;
-    const tot = w + mat;
-    const wPct = tot > 0 ? (w / tot) * 100 : 0;
-    const mPct = tot > 0 ? (mat / tot) * 100 : 0;
-    html += `
-      <div class="sec-item">
-        <div class="sec-top"><span>${SEC_NAMES[sec]}</span><span>${fmtRub(tot)}</span></div>
-        <div class="sec-sub"><span>Работы: ${fmtRub(w)}</span><span>Материалы: ${fmtRub(mat)}</span></div>
-        <div class="bar-bg"><div class="bar-w" style="width:${wPct}%"></div><div class="bar-m" style="width:${mPct}%"></div></div>
-      </div>`;
-  });
-  html += `
-    <div class="sec-item">
-      <div class="sec-top"><span>Доставка материалов (10%) и сборка (15%)</span><span>${fmtRub(m.delivMat + m.delivFurn)}</span></div>
-    </div>
-    <div class="sec-item">
-      <div class="sec-top"><span>Резерв на непредвиденные расходы (5%)</span><span>${fmtRub(m.reserve)}</span></div>
-    </div>`;
-  sumEl.innerHTML = html;
+ const sumEl = document.getElementById('sectionsSummary');
+ let html = '';
+ Object.keys(SEC_NAMES).forEach(sec => {
+ const w = m.secTotals[sec].w;
+ const mat = m.secTotals[sec].m;
+ const tot = w + mat;
+ const wPct = tot > 0 ? (w / tot) * 100 : 0;
+ const mPct = tot > 0 ? (mat / tot) * 100 : 0;
+ html += `
+ <div class="sec-item">
+ <div class="sec-top"><span>${SEC_NAMES[sec]}</span><span>${fmtRub(tot)}</span></div>
+ <div class="sec-sub"><span>Работы: ${fmtRub(w)}</span><span>Материалы: ${fmtRub(mat)}</span></div>
+ <div class="bar-bg"><div class="bar-w" style="width:${wPct}%"></div><div class="bar-m" style="width:${mPct}%"></div></div>
+ </div>`;
+ });
+ html += `
+ <div class="sec-item">
+ <div class="sec-top"><span>Доставка материалов (10%) и сборка (15%)</span><span>${fmtRub(m.delivMat + m.delivFurn)}</span></div>
+ </div>
+ <div class="sec-item">
+ <div class="sec-top"><span>Резерв на непредвиденные расходы (5%)</span><span>${fmtRub(m.reserve)}</span></div>
+ </div>`;
+ sumEl.innerHTML = html;
 
-  const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  const listEl = document.getElementById('estimateList');
-  let filtered = m.items.filter(it => {
-    if (currentFilter !== 'all' && it.sec !== currentFilter) return false;
-    if (q && !it.name.toLowerCase().includes(q) && !it.mats.some(x => x.name.toLowerCase().includes(q))) return false;
-    return true;
-  });
+ const q = document.getElementById('searchInput').value.trim().toLowerCase();
+ const listEl = document.getElementById('estimateList');
+ let filtered = m.items.filter(it => {
+ if (currentFilter !== 'all' && it.sec !== currentFilter) return false;
+ if (q && !it.name.toLowerCase().includes(q) && !it.mats.some(x => x.name.toLowerCase().includes(q))) return false;
+ return true;
+ });
 
-  if (!isUnlocked) {
-    filtered = filtered.slice(0, 6);
-  }
+ if (!isUnlocked) {
+ filtered = filtered.slice(0, 6);
+ }
 
-  let estHtml = filtered.map(it => {
-    let matsHtml = '';
-    if (it.mats.length > 0) {
-      matsHtml = '<div class="mat-list">' + it.mats.map(x =>
-        `<div>• ${x.name}: ${x.vol} ${x.unit} × ${fmtRub(x.price)} = <b>${fmtRub(x.cost)}</b></div>`
-      ).join('') + '</div>';
-    }
-    return `
-      <div class="work-row">
-        <div class="work-name">${it.no}. ${it.name}</div>
-        <div class="work-meta">
-          <span>Объем: <b>${it.vol} ${it.unit}</b> × ${fmtRub(it.unitPrice)}</span>
-          <span style="color:var(--text); font-weight:700;">${fmtRub(it.total)}</span>
-        </div>
-        ${matsHtml}
-      </div>`;
-  }).join('');
+ let estHtml = filtered.map(it => {
+ let matsHtml = '';
+ if (it.mats.length > 0) {
+ matsHtml = '<div class="mat-list">' + it.mats.map(x =>
+ `<div>• ${x.name}: ${x.vol} ${x.unit} × ${fmtRub(x.price)} = <b>${fmtRub(x.cost)}</b></div>`
+ ).join('') + '</div>';
+ }
+ return `
+ <div class="work-row">
+ <div class="work-name">${it.no}. ${it.name}</div>
+ <div class="work-meta">
+ <span>Объем: <b>${it.vol} ${it.unit}</b> × ${fmtRub(it.unitPrice)}</span>
+ <span style="color:var(--text); font-weight:700;">${fmtRub(it.total)}</span>
+ </div>
+ ${matsHtml}
+ </div>`;
+ }).join('');
 
-  if (!isUnlocked) {
-    estHtml += `
-      <div style="text-align:center; padding:16px 8px;">
-        <div style="font-size:12px; color:var(--hint); margin-bottom:10px;">
-          Показаны первые 6 позиций из ${RAW_DATA.length}. Полная ведомость и экспорт в Excel открываются после оплаты.
-        </div>
-        <button class="btn-primary" onclick="requestPayment('client')">Открыть все ${RAW_DATA.length} позиций и скачать Excel — 390 ₽</button>
-      </div>`;
-  }
-  listEl.innerHTML = estHtml;
+ if (!isUnlocked) {
+ estHtml += `
+ <div style="text-align:center; padding:16px 8px;">
+ <div style="font-size:12px; color:var(--hint); margin-bottom:10px;">
+ Показаны первые 6 позиций из ${RAW_DATA.length}. Полная ведомость и экспорт в Excel открываются после оплаты.
+ </div>
+ <button class="btn-primary" onclick="requestPayment('client')">Открыть все ${RAW_DATA.length} позиций и скачать Excel — 390 ₽</button>
+ </div>`;
+ }
+ listEl.innerHTML = estHtml;
 }
 
 function renderMaterialsEditor() {
-  const el = document.getElementById('materialsEditor');
-  const keys = Object.keys(matCatalog);
-  el.innerHTML = keys.map(k => {
-    const item = matCatalog[k];
-    return `
-      <div class="row-between">
-        <div style="padding-right:8px;">
-          <div style="font-weight:600; font-size:12px;">${item.name}</div>
-          <div style="font-size:11px; color:var(--hint);">Ед. изм.: ${item.unit} (база: ${item.basePrice} ₽)</div>
-        </div>
-        <input type="number" class="num-input" value="${item.curPrice}" step="1"
-          onchange="updateMatPrice('${k.replace(/'/g, "\\'")}', this.value)">
-      </div>`;
-  }).join('');
+ const el = document.getElementById('materialsEditor');
+ const keys = Object.keys(matCatalog);
+ el.innerHTML = keys.map(k => {
+ const item = matCatalog[k];
+ return `
+ <div class="row-between">
+ <div style="padding-right:8px;">
+ <div style="font-weight:600; font-size:12px;">${item.name}</div>
+ <div style="font-size:11px; color:var(--hint);">Ед. изм.: ${item.unit} (база: ${item.basePrice} ₽)</div>
+ </div>
+ <input type="number" class="num-input" value="${item.curPrice}" step="1"
+ onchange="updateMatPrice('${k.replace(/'/g, "\\'")}', this.value)">
+ </div>`;
+ }).join('');
 }
 
 function updateMatPrice(key, val) {
-  if (matCatalog[key]) {
-    matCatalog[key].curPrice = Math.max(0, parseFloat(val) || 0);
-    haptic('light');
-    recalc();
-  }
+ if (matCatalog[key]) {
+ matCatalog[key].curPrice = Math.max(0, parseFloat(val) || 0);
+ haptic('light');
+ recalc();
+ }
 }
 
 function requestPayment(tier) {
@@ -699,58 +699,69 @@ function requestPayment(tier) {
     furn: m.useFurn,
     total: Math.round(m.grandTotal)
   };
-  if (tg && tg.initData) {
-    tg.sendData(JSON.stringify(payload));
+  const banner = document.getElementById('statusBanner');
+  if (tg && (tg.initData || (tg.initDataUnsafe && tg.initDataUnsafe.user))) {
+    banner.style.display = 'block';
+    banner.style.background = 'rgba(5, 150, 105, 0.12)';
+    banner.style.color = '#059669';
+    banner.textContent = '⏳ Отправляем параметры сметы в бот для выставления счёта...';
+    try {
+      tg.sendData(JSON.stringify(payload));
+    } catch (e) {
+      banner.style.background = 'var(--amber-bg)';
+      banner.style.color = 'var(--amber)';
+      banner.textContent = 'Откройте калькулятор через кнопку в нижней клавиатуре бота (после /start) и нажмите оплату.';
+    }
   } else {
     unlockDemo(tier);
   }
 }
 
 function unlockDemo(tier) {
-  isUnlocked = true;
-  unlockTier = tier;
+ isUnlocked = true;
+ unlockTier = tier;
 
-  const badge = document.getElementById('accessBadge');
-  badge.textContent = tier === 'pro' ? 'Тариф Прораб' : 'Оплачено (Демо)';
-  badge.className = 'unlocked-badge';
+ const badge = document.getElementById('accessBadge');
+ badge.textContent = tier === 'pro' ? 'Тариф Прораб' : 'Оплачено (Демо)';
+ badge.className = 'unlocked-badge';
 
-  document.getElementById('estLockTag').textContent = 'Полный доступ';
-  document.getElementById('estLockTag').className = 'unlocked-badge';
+ document.getElementById('estLockTag').textContent = 'Полный доступ';
+ document.getElementById('estLockTag').className = 'unlocked-badge';
 
-  document.getElementById('blurPreview').style.display = 'none';
-  const btnC = document.getElementById('btnBuyClient');
-  btnC.textContent = '📥 Скачать готовую смету (.csv / Excel)';
-  btnC.onclick = exportCSV;
+ document.getElementById('blurPreview').style.display = 'none';
+ const btnC = document.getElementById('btnBuyClient');
+ btnC.textContent = '📥 Скачать готовую смету (.csv / Excel)';
+ btnC.onclick = exportCSV;
 
-  const btnP = document.getElementById('btnBuyPro');
-  btnP.textContent = '📤 Отправить расчет в чат Telegram-бота';
-  btnP.onclick = () => requestPayment(tier);
+ const btnP = document.getElementById('btnBuyPro');
+ btnP.textContent = '📤 Отправить расчет в чат Telegram-бота';
+ btnP.onclick = () => requestPayment(tier);
 
-  if (tg) {
-    tg.MainButton.setText('📥 Скачать смету в Excel');
-  }
-  recalc();
+ if (tg) {
+ tg.MainButton.setText('📥 Скачать смету в Excel');
+ }
+ recalc();
 }
 
 function exportCSV() {
-  haptic('medium');
-  const m = computeModel();
-  let lines = [`Параметры объекта: ${m.roomType}; Площадь: ${m.S_total} м2; Высота: ${m.H_ceil} м; Санузел: ${m.S_bath} м2; Дверей: ${m.nDoors}; Окон: ${m.nWindows}`];
-  lines.push('№;Раздел;Наименование;Ед. изм.;Объем;Цена;Работы;Материалы;Итого');
-  m.items.forEach(it => {
-    lines.push(`${it.no};${SEC_NAMES[it.sec]};${it.name};${it.unit};${it.vol};${it.unitPrice.toFixed(2)};${it.wCost.toFixed(2)};${it.mCost.toFixed(2)};${it.total.toFixed(2)}`);
-    it.mats.forEach(mat => {
-      lines.push(`;${SEC_NAMES[it.sec]};  • ${mat.name};${mat.unit};${mat.vol};${mat.price.toFixed(2)};0;${mat.cost.toFixed(2)};${mat.cost.toFixed(2)}`);
-    });
-  });
-  lines.push(`;;ИТОГО БЮДЖЕТ ПРОЕКТА;;;;${m.repairW.toFixed(2)};${(m.grandTotal - m.repairW).toFixed(2)};${m.grandTotal.toFixed(2)}`);
+ haptic('medium');
+ const m = computeModel();
+ let lines = [`Параметры объекта: ${m.roomType}; Площадь: ${m.S_total} м2; Высота: ${m.H_ceil} м; Санузел: ${m.S_bath} м2; Дверей: ${m.nDoors}; Окон: ${m.nWindows}`];
+ lines.push('№;Раздел;Наименование;Ед. изм.;Объем;Цена;Работы;Материалы;Итого');
+ m.items.forEach(it => {
+ lines.push(`${it.no};${SEC_NAMES[it.sec]};${it.name};${it.unit};${it.vol};${it.unitPrice.toFixed(2)};${it.wCost.toFixed(2)};${it.mCost.toFixed(2)};${it.total.toFixed(2)}`);
+ it.mats.forEach(mat => {
+ lines.push(`;${SEC_NAMES[it.sec]}; • ${mat.name};${mat.unit};${mat.vol};${mat.price.toFixed(2)};0;${mat.cost.toFixed(2)};${mat.cost.toFixed(2)}`);
+ });
+ });
+ lines.push(`;;ИТОГО БЮДЖЕТ ПРОЕКТА;;;;${m.repairW.toFixed(2)};${(m.grandTotal - m.repairW).toFixed(2)};${m.grandTotal.toFixed(2)}`);
 
-  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `СметаПро_${m.roomType}_${m.S_total}м2.csv`;
-  a.click();
+ const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = `СметаПро_${m.roomType}_${m.S_total}м2.csv`;
+ a.click();
 }
 
 initApp();
