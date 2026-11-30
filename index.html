@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>СметаПро v5 — Калькулятор ремонта</title>
+<title>СметаПро v6 — Калькулятор ремонта</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
  :root {
@@ -166,7 +166,7 @@
 <div class="header">
  <div class="header-top">
  <div class="brand">СметаПро • Калькулятор ремонта</div>
- <div class="badge" id="hdrBadge">v5 • Загрузка...</div>
+ <div class="badge" id="hdrBadge">v6 • Загрузка...</div>
  </div>
  <div class="kpi-row">
  <div>
@@ -442,7 +442,7 @@ async function initApp() {
  });
  });
 
- document.getElementById('hdrBadge').textContent = `v5 • ${RAW_DATA.length} поз.`;
+ document.getElementById('hdrBadge').textContent = `v6 • ${RAW_DATA.length} поз.`;
  renderMaterialsEditor();
  recalc();
  } catch (err) {
@@ -700,7 +700,7 @@ function requestPayment(tier) {
     total: Math.round(m.grandTotal)
   };
   const banner = document.getElementById('statusBanner');
-  if (tg && (tg.initData || (tg.initDataUnsafe && tg.initDataUnsafe.user))) {
+  if (tg && typeof tg.sendData === 'function') {
     banner.style.display = 'block';
     banner.style.background = 'rgba(5, 150, 105, 0.12)';
     banner.style.color = '#059669';
@@ -710,10 +710,13 @@ function requestPayment(tier) {
     } catch (e) {
       banner.style.background = 'var(--amber-bg)';
       banner.style.color = 'var(--amber)';
-      banner.textContent = 'Откройте калькулятор через кнопку в нижней клавиатуре бота (после /start) и нажмите оплату.';
+      banner.textContent = 'Не удалось отправить данные: откройте калькулятор через кнопку «🧮 Открыть калькулятор СметаПро» внизу чата.';
     }
   } else {
-    unlockDemo(tier);
+    banner.style.display = 'block';
+    banner.style.background = 'var(--amber-bg)';
+    banner.style.color = 'var(--amber)';
+    banner.textContent = 'Оплата и выгрузка Excel доступны только при запуске внутри Telegram-бота @smetapro_calc_bot.';
   }
 }
 
