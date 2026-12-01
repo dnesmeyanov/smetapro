@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>СметаПро v8 — Калькулятор ремонта</title>
+<title>СметаПро v10 — Калькулятор ремонта</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
  :root {
@@ -166,7 +166,7 @@
 <div class="header">
  <div class="header-top">
  <div class="brand">СметаПро • Калькулятор ремонта</div>
- <div class="badge" id="hdrBadge">v8 • Загрузка...</div>
+ <div class="badge" id="hdrBadge">v10 • Загрузка...</div>
  </div>
  <div class="kpi-row">
  <div>
@@ -422,7 +422,7 @@ document.querySelectorAll('.room-btn').forEach(btn => {
 
 async function initApp() {
  try {
- const resp = await fetch('estimate_data_v4.json?v=' + Date.now());
+ const resp = await fetch('estimate_data_v6.json?v=' + Date.now());
  if (!resp.ok) throw new Error('HTTP ' + resp.status);
  const jsonItems = await resp.json();
 
@@ -442,13 +442,13 @@ async function initApp() {
  });
  });
 
- document.getElementById('hdrBadge').textContent = `v8 • ${RAW_DATA.length} поз.`;
+ document.getElementById('hdrBadge').textContent = `v10 • ${RAW_DATA.length} поз.`;
  renderMaterialsEditor();
  recalc();
  } catch (err) {
  const banner = document.getElementById('statusBanner');
  banner.style.display = 'block';
- banner.textContent = 'Не удалось загрузить estimate_data_v4.json. Убедитесь, что файл загружен в ту же папку на хостинге, что и index.html.';
+ banner.textContent = 'Не удалось загрузить estimate_data_v6.json. Убедитесь, что файл загружен в ту же папку на хостинге, что и index.html.';
  document.getElementById('hdrBadge').textContent = 'Ошибка базы';
  }
 }
