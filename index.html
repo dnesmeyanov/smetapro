@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>СметаПро v7 — Калькулятор ремонта</title>
+<title>СметаПро v8 — Калькулятор ремонта</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
  :root {
@@ -166,7 +166,7 @@
 <div class="header">
  <div class="header-top">
  <div class="brand">СметаПро • Калькулятор ремонта</div>
- <div class="badge" id="hdrBadge">v7 • Загрузка...</div>
+ <div class="badge" id="hdrBadge">v8 • Загрузка...</div>
  </div>
  <div class="kpi-row">
  <div>
@@ -442,7 +442,7 @@ async function initApp() {
  });
  });
 
- document.getElementById('hdrBadge').textContent = `v7 • ${RAW_DATA.length} поз.`;
+ document.getElementById('hdrBadge').textContent = `v8 • ${RAW_DATA.length} поз.`;
  renderMaterialsEditor();
  recalc();
  } catch (err) {
@@ -548,7 +548,11 @@ function computeModel() {
  const key = m[0] + '|' + m[1];
  const cat = matCatalog[key];
  const mPrice = cat.curPrice === cat.basePrice ? cat.curPrice * idxM : cat.curPrice;
- const mVol = Math.round(vol * m[2] * 100) / 100;
+ const pieceUnits = ['шт.', 'шт', 'компл.', 'компл', 'баллон'];
+ const rawM = vol * m[2];
+ const mVol = pieceUnits.includes(m[1])
+ ? (rawM > 0 ? Math.ceil(Math.round(rawM * 1e6) / 1e6 - 1e-7) : 0)
+ : Math.round(rawM * 100) / 100;
  const cost = mVol * mPrice;
  mCost += cost;
  return { name: m[0], unit: m[1], vol: mVol, price: mPrice, cost };
@@ -681,50 +685,43 @@ function updateMatPrice(key, val) {
 }
 
 function requestPayment(tier) {
-  haptic('heavy');
-  const m = computeModel();
-  const payload = {
-    action: 'generate_xlsx',
-    tier: tier || 'client',
-    rooms: m.rooms,
-    roomType: m.roomType,
-    area: m.S_total,
-    height: m.H_ceil,
-    bath: m.S_bath,
-    reg: m.K_reg,
-    idxW: m.idxW,
-    idxM: m.idxM,
-    dem: m.useDem,
-    elsan: m.useElsan,
-    furn: m.useFurn,
-    total: Math.round(m.grandTotal)
-  };
-  const banner = document.getElementById('statusBanner');
-  if (tg && typeof tg.sendData === 'function') {
-    if (tg.initData && tg.initData.length > 0) {
-      banner.style.display = 'block';
-      banner.style.background = 'var(--amber-bg)';
-      banner.style.color = 'var(--amber)';
-      banner.textContent = 'Синяя кнопка слева от скрепки не передаёт данные в бот. Закройте окно, нажмите /start в чате и откройте калькулятор кнопкой «🧮 Открыть калькулятор СметаПро» внизу экрана.';
-      return;
-    }
-    banner.style.display = 'block';
-    banner.style.background = 'rgba(5, 150, 105, 0.12)';
-    banner.style.color = '#059669';
-    banner.textContent = '⏳ Отправляем параметры сметы в бот для выставления счёта...';
-    try {
-      tg.sendData(JSON.stringify(payload));
-    } catch (e) {
-      banner.style.background = 'var(--amber-bg)';
-      banner.style.color = 'var(--amber)';
-      banner.textContent = 'Ошибка отправки: откройте калькулятор кнопкой «🧮 Открыть калькулятор СметаПро» внизу чата.';
-    }
-  } else {
-    banner.style.display = 'block';
-    banner.style.background = 'var(--amber-bg)';
-    banner.style.color = 'var(--amber)';
-    banner.textContent = 'Оплата и выгрузка Excel доступны при запуске из клавиатуры Telegram-бота @smetapro_calc_bot.';
-  }
+ haptic('heavy');
+ const m = computeModel();
+ const payload = {
+ action: 'generate_xlsx',
+ tier: tier || 'client',
+ rooms: m.rooms,
+ roomType: m.roomType,
+ area: m.S_total,
+ height: m.H_ceil,
+ bath: m.S_bath,
+ reg: m.K_reg,
+ idxW: m.idxW,
+ idxM: m.idxM,
+ dem: m.useDem,
+ elsan: m.useElsan,
+ furn: m.useFurn,
+ total: Math.round(m.grandTotal)
+ };
+ const banner = document.getElementById('statusBanner');
+ if (tg && typeof tg.sendData === 'function') {
+ banner.style.display = 'block';
+ banner.style.background = 'rgba(5, 150, 105, 0.12)';
+ banner.style.color = '#059669';
+ banner.textContent = '⏳ Отправляем параметры сметы в бот для выставления счёта...';
+ try {
+ tg.sendData(JSON.stringify(payload));
+ } catch (e) {
+ banner.style.background = 'var(--amber-bg)';
+ banner.style.color = 'var(--amber)';
+ banner.textContent = 'Не удалось отправить данные: откройте калькулятор через кнопку «🧮 Открыть калькулятор СметаПро» внизу чата.';
+ }
+ } else {
+ banner.style.display = 'block';
+ banner.style.background = 'var(--amber-bg)';
+ banner.style.color = 'var(--amber)';
+ banner.textContent = 'Оплата и выгрузка Excel доступны только при запуске внутри Telegram-бота @smetapro_calc_bot.';
+ }
 }
 
 function unlockDemo(tier) {
